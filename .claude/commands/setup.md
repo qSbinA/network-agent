@@ -16,8 +16,9 @@ you know that Python runs. Then `python setup/setup.py --check` shows what is se
 what is missing:
 - **Python 3.12 or newer.** Try `python`, `python3` and `py`. On Windows a `python` that only prints a
   message about the Microsoft Store isn't Python.
-- **`uv`,** which builds the connectors' environments, and a library for SSH. `setup.py` asks about
-  both and puts them inside this folder, so don't ask about them yourself.
+- **`uv`,** which builds the connectors' environments, a Python 3.13 and the packages for them, and a
+  library for SSH. `setup.py` asks once about all of it, before the first download, and puts it inside
+  this folder, so don't ask about it yourself.
 - **A current Claude Code.** `setup.py` says when it is too old.
 - **The address of their UniFi console,** or of the computer that runs UniFi Network. It is often this
   computer's default gateway; check that a UniFi page answers there.

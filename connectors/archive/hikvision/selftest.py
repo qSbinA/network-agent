@@ -5,6 +5,7 @@ Run it with the setup tools, or: python selftest.py [--offline]
 --offline tests only the parts that need no recorder.
 """
 import datetime
+import logging
 import xml.etree.ElementTree as ET
 import sys
 from pathlib import Path
@@ -18,6 +19,7 @@ OFFLINE = "--offline" in sys.argv
 launch.prepare_selftest(HERE, offline=OFFLINE)
 sys.path.insert(0, str(HERE))
 import server  # noqa: E402  (reads its settings when it loads)
+logging.getLogger("httpx").setLevel(logging.WARNING)  # it would print each request with the address
 checks = Checks("hikvision")
 
 # --- without the recorder: the guards around a change to a channel -------------
@@ -85,6 +87,10 @@ now = datetime.datetime.now()
 log = server.search_events((now - datetime.timedelta(hours=24)).isoformat(timespec="seconds"),
                            now.isoformat(timespec="seconds"), max_results=5)
 checks.check("the recorder's log can be searched", log.startswith("NVR log"), log)
+position = server._ptz_state(1)["position"]
+if not isinstance(position, dict):
+    checks.note("PTZ position of channel 1: %s. After a move, look at a snapshot to see where the "
+                "camera points" % position)
 checks.previews_only("move a camera", lambda confirm: server.ptz_move(
     channel=1, pan=10, duration=0.3, confirm=confirm))
 checks.finish()

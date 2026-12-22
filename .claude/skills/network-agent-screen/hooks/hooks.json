@@ -1,0 +1,4 @@
+{
+  "description": "The Network Agent control screen",
+  "modules": ["./register.js"]
+}

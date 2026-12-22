@@ -3,17 +3,23 @@
 
 Prints one table: path | status | details. The statuses:
   works                         proved just now by a real answer that needed the sign-in
-  answers, sign-in not tested   set up, and the port answers
+  answers, sign-in passed on    set up, and the port answers; its last sign-in test, on that day, passed
+  answers, sign-in failed on    the same, but the password was refused that day, or the test failed
+  answers, sign-in not tested   the same, without a test so far
   not enabled                   not set up yet (with the key it still needs, if any)
   not reachable                 set up, but nothing answered
   not available here            this computer has no such thing
 
 Usage:
   python scripts/startup_check.py          quick: ports and files only, a few seconds
-  python scripts/startup_check.py --deep   also starts each connector and counts its tools
-  python scripts/startup_check.py --login  also runs the connectors' self-tests, which sign in
-                                           (it skips each one that wrong sign-ins can lock or
-                                           slow down, and the table says which)
+  python scripts/startup_check.py --deep   also starts each connector once and counts its tools.
+                                           Starting a UniFi Network, Access or Protect connector
+                                           signs in to the console. One whose last sign-in failed
+                                           isn't started
+  python scripts/startup_check.py --login  also runs the sign-in test of each connector that wrong
+                                           sign-ins can't lock. All that ship here can lock, so
+                                           test those one at a time instead:
+                                           python setup/connectors.py test <name>
   python scripts/startup_check.py --json   the same rows for a program
 
 The rows come from connectors/active/, local/links.json and your own settings; no address is
@@ -30,6 +36,7 @@ import socket
 import ssl
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -44,6 +51,7 @@ DEADLINE = 7.0        # quick run; the session-start hook waits 12 s
 LONG_DEADLINE = 60.0  # --deep and --login
 WORKS, ANSWERS, OFF, DOWN, NONE = ("works", "answers, sign-in not tested", "not enabled", "not reachable",
                                    "not available here")
+PASSED, FAILED = "answers, sign-in passed on %s", "answers, sign-in failed on %s"
 LATE = (None, "no answer in time (is DNS up?)")
 CLAUDE_EXTENSION = "fcoeoabgfenejglbffodgkkbkcdhcgfn"  # the public id of the Claude browser extension
 NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}
@@ -162,11 +170,22 @@ def connector_row(m, probes):
         ok, why = probes.get(("tcp", host, port))
         if not ok:
             return path, DOWN, "%s:%s %s" % (host, port, why)
-        note = "%s:%s open" % (host, port)
-        if m.get("lockout") is True:
-            note += "; --login skips it, wrong sign-ins can lock it"
-        return path, ANSWERS, note
+        status, more = last_sign_in(m)
+        return path, status, "%s:%s open%s" % (host, port, more)
     return row
+
+
+def last_sign_in(m):
+    """(status, more details) of a connector whose port answers, from the lock file and the last sign-in test."""
+    name = m["name"]
+    lock, test = registry.lock_of(name), registry.sign_in_tests().get(name) or {}
+    if lock:
+        return FAILED % str(lock.get("iso", "an earlier day"))[:10], "; LOCKOUT LATCH: its password was refused, so nothing " \
+            "signs in until it is corrected: python setup/connectors.py configure %s" % name
+    if test.get("passed") is False:
+        return FAILED % test.get("date"), "; SELF-TEST FAILED: python setup/connectors.py test %s" % name
+    more = "; wrong sign-ins can lock it, so --login skips it" if m.get("lockout") is True else ""
+    return (PASSED % test["date"] if test.get("passed") and test.get("date") else ANSWERS), more
 
 
 def expand(text):
@@ -316,36 +335,55 @@ def vpn_row(probes):
 
 # ---------- --deep and --login ----------
 def handshake(block):
-    """Starts one connector, asks for its tools and stops it. (count, "") or (None, why)."""
+    """Starts one connector, once, asks for its tools and stops it. (count, "") or (None, why)."""
     env = dict(os.environ, CLAUDE_PROJECT_DIR=registry.ROOT)
     env.update({k: expand(v) for k, v in (block.get("env") or {}).items()})
+    errors = tempfile.TemporaryFile()
     p = subprocess.Popen([expand(block["command"])] + [expand(a) for a in block.get("args") or []], env=env,
-                         cwd=registry.ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                         stderr=subprocess.DEVNULL, **NO_WINDOW)
-    timer = threading.Timer(LONG_DEADLINE - 10, p.kill)
+                         cwd=registry.ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors, **NO_WINDOW)
+    late = threading.Event()
+    timer = threading.Timer(LONG_DEADLINE - 10, lambda: (late.set(), p.kill()))
     timer.daemon = True
     timer.start()
+
+    def send(**message):
+        p.stdin.write((json.dumps(dict(message, jsonrpc="2.0")) + "\n").encode())
+        p.stdin.flush()
     try:
-        for message in (
-                {"jsonrpc": "2.0", "id": 1, "method": "initialize",
-                 "params": {"protocolVersion": "2024-11-05", "capabilities": {},
-                            "clientInfo": {"name": "startup-check", "version": "1"}}},
-                {"jsonrpc": "2.0", "method": "notifications/initialized"},
-                {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}):
-            p.stdin.write((json.dumps(message) + "\n").encode())
-            p.stdin.flush()
+        send(id=1, method="initialize", params={"protocolVersion": "2024-11-05", "capabilities": {},
+                                                "clientInfo": {"name": "startup-check", "version": "1"}})
         for raw in p.stdout:
             try:
                 reply = json.loads(raw.decode("utf-8", "replace"))
             except ValueError:
                 continue
-            if isinstance(reply, dict) and reply.get("id") == 2:
+            if isinstance(reply, dict) and reply.get("id") == 1:
+                send(method="notifications/initialized")
+                send(id=2, method="tools/list")
+            elif isinstance(reply, dict) and reply.get("id") == 2:
                 tools = (reply.get("result") or {}).get("tools")
                 return (len(tools), "") if tools is not None else (None, "it can't list its tools")
-        return None, "it stopped before listing its tools"
+        return None, "it was still starting after %d s" % (LONG_DEADLINE - 10) if late.is_set() else why_it_stopped(p, errors)
+    except OSError:  # it was gone before it could be asked
+        return None, why_it_stopped(p, errors)
     finally:
         timer.cancel()
         p.kill()
+        errors.close()
+
+
+def why_it_stopped(p, errors):
+    """The exit code, and the reason launch.py gave. What a server itself says isn't shown: it can name anything."""
+    try:
+        code = p.wait(5)
+    except subprocess.TimeoutExpired:
+        code = "?"
+    errors.seek(0)
+    said = [l[8:].strip() for l in errors.read().decode("utf-8", "replace").splitlines() if l.startswith("launch: ")]
+    text = " ".join(said)[:240]
+    for value in registry.secret_values():
+        text = text.replace(value, "***")
+    return "it stopped with exit code %s%s" % (code, ": " + text if text else "")
 
 
 def self_test(name):
@@ -358,15 +396,26 @@ def self_test(name):
 def extend(row, name, probes, deep, login):
     """Adds what --deep and --login found to one connector's row."""
     path, status, note = row
+    signs_in = (registry.connector(name) or {}).get("kind") == "upstream"  # the UniFi servers do, as soon as they start
     if deep and ("deep", name) in probes.threads:
         count, why = probes.get(("deep", name))
-        note += "; starts, %d tools" % count if count is not None else "; the connector doesn't start: %s" % why
-        status = DOWN if count is None else status
-    if login and ("login", name) in probes.threads and status == ANSWERS:
+        if count is None:
+            status = DOWN
+            note += "; no answer this time from the connector itself: %s. It isn't started again by itself" % why
+        else:
+            note += "; starts, %d tools%s" % (count, " (starting it signs in)" if signs_in else "")
+    elif deep and refused_before(name):
+        note += "; not started, because its last sign-in failed"
+    if login and ("login", name) in probes.threads and status != DOWN:
         good = probes.get(("login", name))[0]
         status = WORKS if good else status
-        note += "; sign-in works" if good else "; SELF-TEST FAILED: python setup/connectors.py test %s" % name
+        note += "; sign-in works" if good else "" if "SELF-TEST FAILED" in note else \
+            "; SELF-TEST FAILED: python setup/connectors.py test %s" % name
     return path, status, note
+
+
+def refused_before(name):
+    return bool(registry.lock_of(name)) or (registry.sign_in_tests().get(name) or {}).get("passed") is False
 
 
 # ---------- main ----------
@@ -385,7 +434,7 @@ def main():
     ready = [m for m in registry.connectors("active") if not m.get("error") and not registry.settings(m)[1]
              and m["name"] in registry.mcp_blocks()]
     for m in ready:
-        if deep:
+        if deep and not refused_before(m["name"]):
             probes.add(("deep", m["name"]), handshake, registry.mcp_blocks()[m["name"]])
         if login and m.get("lockout") is not True:
             probes.add(("login", m["name"]), self_test, m["name"])
@@ -410,13 +459,15 @@ def main():
     print("%s-+-%s-+-%s" % ("-" * w1, "-" * w2, "-" * 30))
     for a, b, c in rows:
         print("%-*s | %-*s | %s" % (w1, a, w2, b, c))
-    count = {k: sum(r[1].startswith(k) for r in rows) for k in (WORKS, ANSWERS, OFF, DOWN)}
     print("%d work, %d answer, %d not enabled, %d not reachable. What each path is for: ENVIRONMENT.md"
-          % tuple(count[k] for k in (WORKS, ANSWERS, OFF, DOWN)))
+          % tuple(sum(r[1].startswith(k) for r in rows) for k in (WORKS, "answers", OFF, DOWN)))
     if login:
-        skipped = sum(m.get("lockout") is True for m in ready)
-        print("--login tested %d sign-in(s) and skipped %d, where wrong ones can lock or slow down the device. To test one, "
-              "once: python setup/connectors.py test <name>" % (len(ready) - skipped, skipped))
+        skipped = [m["name"] for m in ready if m.get("lockout") is True]
+        tested = len(ready) - len(skipped)
+        print("--login %s." % ("ran %d sign-in test%s" % (tested, "" if tested == 1 else "s") if tested else "tested no sign-in"))
+        if skipped:
+            print("It leaves out %s: wrong sign-ins can lock those. Test one at a time instead, once: python "
+                  "setup/connectors.py test <name>. The table then shows the day it passed." % ", ".join(skipped))
     if not registry.is_set_up():
         print("Not set up yet: type /setup in Claude Code.")
 

@@ -787,7 +787,9 @@ def talk_delete_user(unique_id: str, confirm: str = "") -> str:
 @mcp.tool()
 def talk_list_devices() -> str:
     """List Talk devices (Touch phones, ATAs, third-party SIP devices) with
-    model, IP, firmware, assigned user and connection status."""
+    model, IP, firmware, assigned user and connection status. Go by the
+    connection status: Talk can leave an old last-seen time on a phone that is
+    online, so an old one proves nothing."""
     return _get("devices")
 
 

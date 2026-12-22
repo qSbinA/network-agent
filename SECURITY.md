@@ -43,7 +43,21 @@ With a yes in setup, starting a session and typing in it is the permission. The 
 - **Text that isn't yours.** A device name, a web page or a log can hold text that tries to give the agent orders. It is told that only what you type counts. That helps, and it is no guarantee.
 - **A few connectors refuse some things** even with changes on, such as calls to known emergency numbers. Their README files say what. That isn't complete protection either.
 
-To switch changes off, run `python setup/setup.py --changes off`. It counts from the next session. The connectors then refuse to change anything. For SSH and the browser it is different: the agent is told to only look, and Claude Code normally asks you before it runs an SSH command, but nothing in this project stops a change there. If you want to be sure, give the agent's account on the console a role that can only view, and take the SSH links away as described below.
+To switch changes off, run `python setup/setup.py --changes off`. From the next session on, the connectors refuse to change anything. The agent's key is neither put on a device nor taken off one from that moment on. For SSH commands and the browser it is different: the agent is told to only look, and Claude Code normally asks you before it runs an SSH command, but nothing in this project stops a change there. If you want to be sure, give the agent's account on the console a role that can only view, and take the SSH links away as described below.
+
+## The control screen
+
+`/control` opens a screen with lights and buttons. It is a mod: code in `.claude/skills/network-agent-screen/` that runs inside Claude Code with your rights, as the hooks do, and only after you said that you trust this folder.
+
+- **What a press does.** It either sends a request to Claude, which counts as your own words, or it runs one of this folder's own tools: `setup/setup.py`, `setup/reach.py`, `setup/connectors.py`, `scripts/startup_check.py`, or `connectors/common/launch.py` to take a lock off. It reaches no device by itself; those tools do. Buttons that install software, sign in to a device that wrong passwords can lock, or switch changes on say so, and the press is then your yes: the tool doesn't ask again.
+- **Run check** can also send a helper agent that only reads. Beside the button is a switch for that.
+- **What it changes in Claude Code.** The screen itself changes no setting and no permission. Setup, switching a connector on or off and the switch for changes do, as they also do from a terminal: they write into `.claude/settings.local.json` which tools run without a question.
+- **What it stores.** The last lights, with the addresses in that table, and your choices on the screen, in `.claude/plugins/store/` in your home folder. In this folder it writes one note into `local/first-run.json`: that `/optimize` was offered. What you type to add a device goes to the tool, and the screen doesn't keep it.
+- **What it never opens:** `.env`, `.mcp.json`, `local/secrets/` and `local/keys/`. It has no field for a password. A line that needs one is shown for your own terminal.
+- **Text from devices and logs** is shown as plain text, and passed to Claude as readings, not as requests.
+- **When it works.** Only after a press, something you typed there, or `/control`. It has no timer, and opening it only reads files.
+
+To remove it, delete the folder `.claude/skills/network-agent-screen` and start a new session.
 
 ## SSH, and taking the agent's key away
 
@@ -52,7 +66,7 @@ SSH is a command line on a device. Ubiquiti [advises against using it](https://h
 To take the agent's key away:
 
 1. `python setup/reach.py list` shows the devices.
-2. `python setup/reach.py remove <device>` takes the key off a device.
+2. `python setup/reach.py remove <device>` takes the key off a device. Changes have to be on for that: `python setup/setup.py --changes on`.
 3. UniFi access points and switches share one setting, Device SSH, in the UniFi Network app. The tool tells you how to take the key out of it. Do that yourself, and switch SSH off on the console if you turned it on for this.
 4. When every device is done, delete `local/keys/`.
 

@@ -1,0 +1,7 @@
+{
+  "name": "network-agent-screen",
+  "version": "1.1.0",
+  "description": "A control screen for Network Agent: a light for every connection, the first run step by step, devices, connectors, quick buttons and four work modes",
+  "author": { "name": "Network Agent" },
+  "license": "MIT"
+}

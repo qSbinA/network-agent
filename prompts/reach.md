@@ -44,8 +44,9 @@ storage and whatever is left.
 - First do everything that doesn't need the person. Then guide them one device at a time: where to
   click, what they should see, "say done". Test before the next. If they stop, the rest is waiting.
 - Putting your key on a device is this job, so don't ask for each one. List them at the end.
-- With changes off, put no key anywhere. Every new SSH link waits for changes to be switched on, also
-  to a device that seems to take only a password: `add` puts the key on it if it can.
+- With changes off no key goes anywhere: `add` notes the device, names the switch and stops, and
+  `remove` stops too. `test` and `list` still work. Every new SSH link then waits for changes to be
+  switched on, also to a device that seems to take only a password.
 - A modem, recorder or phone adapter may lock after a few wrong sign-ins, and a refused key can count
   as one. Use its connector or web page, and don't try SSH there.
 - A changed host key stops the tool. Find out why before you add the device again.

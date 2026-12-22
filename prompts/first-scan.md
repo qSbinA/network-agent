@@ -14,7 +14,9 @@ for questions: what only they know goes into your closing message.
 - The console and its apps. If nothing lists the apps, go by its page, the ports in the connectors'
   manifests, and devices that belong to an app.
 - The internet side: provider, modem or fibre box, kind of address, IPv6 and who hands it out, DNS,
-  a backup line.
+  a backup line. The modem can be named **without signing in**: the maker from its MAC address in the
+  gateway's or this computer's table, then the title and text of its sign-in page, the `Server`
+  header and the name in its certificate. Load the page once, and try no password.
 - Every gateway, switch and access point, also other makers' with the same Wi-Fi name, and what is
   plugged in where.
 - Networks, VLANs and Wi-Fi, what is kept apart, and which addresses are reserved. If nothing lists
@@ -28,7 +30,11 @@ for questions: what only they know goes into your closing message.
 
 ## The safety line
 Read only, on this person's own networks, with no sign-in beyond the ones already set up. Go gently:
-one ping per address, the neighbor table for those that ignore it, then a few common ports at a time.
+one ping per address, the neighbor table for those that ignore it, then a few common ports at a time:
+22, 53, 80, 443, 445, 554, 8080, 8443, 8123, 9100, and those in the connectors' manifests. That takes
+some minutes for each network of 254 addresses, so say so first and run it in the background. Reading
+a greeting, such as SSH's, can leave a failed connection in that server's log: once per server, and
+mention it at the end.
 
 ## Complete means
 - Each kind above is filled in, marked "none found", or marked "couldn't look", with how you looked.

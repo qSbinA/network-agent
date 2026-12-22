@@ -91,13 +91,16 @@ def mcp_blocks():
 
 
 def dotenv():
+    """The lines of .env, read as connectors/common/launch.py reads them, so that both see the same answer."""
     out = {}
     try:
         with open(path(".env"), encoding="utf-8-sig") as f:
             for line in f:
-                key, eq, value = line.strip().partition("=")
+                key, eq, value = re.sub(r"^export ", "", line.strip()).partition("=")
+                value = value.strip()
                 if eq and not key.startswith("#"):
-                    out[key.strip()] = value.strip().strip("\"'")
+                    quoted = len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'"
+                    out[key.strip()] = value[1:-1] if quoted else re.sub(r"(^|\s+)#.*$", "", value)
     except OSError:
         pass
     return out
@@ -108,6 +111,25 @@ def secrets_of(name):
     return data if isinstance(data, dict) else {}
 
 
+def plain_settings(name):
+    """The settings that aren't secret: the block in .mcp.json, else what was noted before the password was there."""
+    noted = read_json(path("connectors", "active", name, "settings.json"), {})
+    return dict(noted if isinstance(noted, dict) else {}, **(mcp_blocks().get(name, {}).get("env") or {}))
+
+
+def lock_of(name):
+    """The entry of a connector whose own password was refused, from the file with the sign-in locks. None without one."""
+    locks = read_json(path("network", "health", "lockout_state.json"), {})
+    entry = locks.get(name) if isinstance(locks, dict) else None
+    return entry if isinstance(entry, dict) and entry.get("latched") else None
+
+
+def sign_in_tests():
+    """{connector: {"date": "2026-12-22", "passed": true}}, as setup/connectors.py keeps it after each sign-in test."""
+    tests = read_json(path("local", "sign-in-tests.json"), {})
+    return {k: v for k, v in tests.items() if isinstance(v, dict)} if isinstance(tests, dict) else {}
+
+
 def _set(value):
     """True for a real value: not empty, and not a <placeholder> from an example file."""
     text = str(value if value is not None else "").strip()
@@ -115,14 +137,12 @@ def _set(value):
 
 
 def settings(manifest):
-    """(values, missing): the values that aren't secret, and the keys that still need one.
+    """(values, missing): the values that aren't secret, and the keys that still need one, secrets first.
 
-    While a secret is missing, only secrets are named: until each one is set a connector has
-    no block in .mcp.json, so the plain values have no place yet. A key with a default, or
-    marked optional, is never missing.
+    A key with a default, or marked optional, is never missing.
     """
     name = manifest["name"]
-    env = mcp_blocks().get(name, {}).get("env") or {}
+    env = plain_settings(name)
     stored = secrets_of(name)
     values, need_secret, need_plain = {}, [], []
     for item in manifest.get("config") or []:
@@ -138,14 +158,14 @@ def settings(manifest):
             values[key] = str(item["default"])
         elif needed:
             need_plain.append(key)
-    return values, need_secret or need_plain
+    return values, need_secret + need_plain
 
 
 def console_host():
     """The UniFi console's address and port, from the core connector's settings. (None, None) if unset."""
     for manifest in connectors("active"):
         if manifest.get("core") is True:
-            env = mcp_blocks().get(manifest["name"], {}).get("env") or {}
+            env = plain_settings(manifest["name"])
             probe = manifest.get("probe") or {}
             key = probe.get("host_key") or ""
             if _set(env.get(key)):

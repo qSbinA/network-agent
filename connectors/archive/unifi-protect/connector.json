@@ -117,5 +117,5 @@
   ],
   "safety_tier": "critical",
   "core": false,
-  "notes": "Tools load when needed: protect_tool_index finds one and says whether protect_read, protect_change or protect_disrupt runs it. This recipe was only started with made-up settings: nobody has tried it on a real console yet. Say so when you set it up, and run the self-test first. The account needs access to Protect; some settings and alarms need an API key. Risky: switching off recording, deleting recordings or known faces, disarming alarms, and restarting a camera all leave a gap in what is recorded."
+  "notes": "Tools load when needed: protect_tool_index finds one and says whether protect_read, protect_change or protect_disrupt runs it. This recipe has signed in and read on one real console; no change was tried on one. Say so when you set it up, and run the self-test first. The account needs access to Protect; some settings and alarms need an API key. Risky: switching off recording, deleting recordings or known faces, disarming alarms, and restarting a camera all leave a gap in what is recorded."
 }

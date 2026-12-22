@@ -233,10 +233,10 @@ def _ptz_state(channel: int) -> dict:
         state["position"] = "status endpoint answered but carried no position"
     except (ISAPIAuthRejected, hmc.GateError):
         raise  # auth/latch problems must surface, not be swallowed
-    except Exception:
-        pass  # no position on this recorder
-    if "position" not in state:
-        state["position"] = "not reported by this recorder"
+    except Exception as e:  # no position on this recorder
+        code = re.match(r"HTTP \d+", str(e))
+        state["position"] = "not reported by this recorder (%s)" % (
+            code.group(0) if code else type(e).__name__)
     try:
         r = _get(f"/ISAPI/PTZCtrl/channels/{channel}/presets")
         presets = []
@@ -563,9 +563,36 @@ def stream_url(channel: int = 101) -> str:
     return f"rtsp://<user>:<pass>@{HOST}:554/Streaming/Channels/{channel}"
 
 
+def _page(text: str, start: int, limit: int, again: str) -> str:
+    """One part of a long answer. It ends after a whole entry, and says what is
+    missing and which call gets it (`again`, with the place to go on from)."""
+    start = max(0, int(start))
+    if start and start >= len(text):
+        return f"Nothing from character {start} on: the answer has {len(text)}."
+    end, entries = min(len(text), start + limit), ""
+    try:
+        tags = [_tag(e.tag) for e in ET.fromstring(text)]
+    except ET.ParseError:
+        tags = []
+    most = max(set(tags), key=tags.count) if tags else ""
+    closing = [m.end() for m in re.finditer(rf"</(?:[\w.-]+:)?{re.escape(most)}>", text)] if tags.count(most) > 1 else []
+    if end < len(text):
+        whole = [c for c in closing if start < c <= end] or [text.rfind("\n", start, end) + 1]
+        end = whole[-1] if whole[-1] > start else end
+    if start == 0 and end == len(text):
+        return text
+    if closing:
+        entries = (f", with {sum(start < c <= end for c in closing)} of the "
+                   f"{len(closing)} {most} entries")
+    more = (f"NOT COMPLETE. The next part: {again.format(end)}" if end < len(text)
+            else "This is the last part.")
+    note = f"[Characters {start}-{end} of {len(text)}{entries}. {more}]"
+    return note + "\n" + text[start:end] + ("\n" + note if end < len(text) else "")
+
+
 @mcp.tool()
-def isapi_get(path: str) -> str:
-    """Read-only escape hatch: GET any ISAPI resource. `path` must start with /ISAPI/ . Returns raw XML/JSON (secret-redacted, size-capped)."""
+def isapi_get(path: str, start: int = 0) -> str:
+    """Read-only escape hatch: GET any ISAPI resource. `path` must start with /ISAPI/ . Returns raw XML/JSON (secret-redacted). A long answer comes in parts: the first line then says what is missing and which `start` gets the next part, so read on before you count or conclude anything."""
     err = _config_error()
     if err:
         return err
@@ -573,7 +600,8 @@ def isapi_get(path: str) -> str:
         return "path must start with /ISAPI/ and hold no .."
     try:
         r = _get(path)
-        return hmc.cap_output(hmc.redact(r.text), 8000)
+        return _page(hmc.redact(r.text), start, 8000,
+                     f"isapi_get('{path}', start={{}})")
     except (ISAPIError, hmc.GateError) as e:
         return f"ERROR isapi_get {path}: {e}"
     except Exception as e:
@@ -1185,6 +1213,12 @@ def nvr_search_devices() -> str:
     except (ISAPIAuthRejected, hmc.GateError):
         raise
     except ISAPIError as e:
+        if "methodNotAllowed" in str(e) or "notSupport" in str(e):
+            return (f"NVR device discovery (read-only) @ {now}\n"
+                    "[not offered] This recorder's firmware doesn't let programs start "
+                    f"the camera search ({str(e).split(' on ')[0]}). Nothing was searched, so this "
+                    "says nothing about any camera, and asking again changes nothing."
+                    f"\n\n{web_ui}")
         return hmc.redact(
             f"NVR device discovery (read-only) @ {now}\n"
             f"[--] POST {path}: {e}\n\n{web_ui}")

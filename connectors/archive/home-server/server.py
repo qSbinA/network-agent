@@ -446,11 +446,34 @@ def classify_call_audio(path: str) -> dict:
 
 # ------------------------------------------------------------- read-only tools
 
+_UP_RE = re.compile(r"\bUp (\d+) (day|week|month|year)s?\b")
+_UNIT_S = {"day": 86400, "week": 604800, "month": 2592000, "year": 31536000}
+
+
+def _true_uptime(out: str) -> str:
+    """Take out the UPTIME_S line, and correct every container that Docker calls
+    up for longer than the server itself. A computer without a battery for its
+    clock starts in 1970, and Docker then counts from there ("Up 57 years")."""
+    m = re.search(r"^UPTIME_S=(\d+)\n?", out, re.M)
+    if not m:
+        return re.sub(r"^UPTIME_S=.*\n?", "", out, flags=re.M)
+    up = int(m.group(1))
+    span = f"{up // 86400} days" if up >= 172800 else f"{up // 3600} hours"
+
+    def fix(c):
+        if int(c.group(1)) * _UNIT_S[c.group(2)] <= up + 86400:
+            return c.group(0)
+        return (f"Up for at most {span}, as long as the server (Docker says '{c.group(0)}': "
+                "the server's clock was wrong when it started)")
+    return _UP_RE.sub(fix, out[:m.start()] + out[m.end():])
+
+
 @mcp.tool(annotations={"title": "Server Status", "readOnlyHint": True})
 def server_status() -> str:
     """Health at a glance: uptime, load, memory, temperature, disk, failed
     services and the containers. Use this first for "is the server OK?"."""
     _, out = _run(
+        "echo UPTIME_S=$(cut -d. -f1 /proc/uptime 2>/dev/null); "
         "hostname; uptime -p; echo LOAD=$(cut -d' ' -f1-3 /proc/loadavg); "
         "free -h 2>/dev/null | head -3; "
         "for z in /sys/class/thermal/thermal_zone*; do "
@@ -462,7 +485,7 @@ def server_status() -> str:
         "systemctl --failed --no-legend 2>/dev/null | head -5; "
         "command -v docker >/dev/null && docker ps --format '{{.Names}}: {{.Status}}'; true",
         timeout=25)
-    return _cap(out)
+    return _cap(_true_uptime(out))
 
 
 @mcp.tool(annotations={"title": "Containers", "readOnlyHint": True})
@@ -470,12 +493,13 @@ def server_containers() -> str:
     """Every Docker container with image, status, ports, restart policy and
     network mode."""
     _, out = _run(
+        "echo UPTIME_S=$(cut -d. -f1 /proc/uptime 2>/dev/null); "
         "docker ps -a --format '{{.Names}}|{{.Image}}|{{.Status}}|{{.Ports}}'; echo ---; "
         "for c in $(docker ps -a --format '{{.Names}}'); do "
         "echo \"$c: restart=$(docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' $c) "
         "net=$(docker inspect -f '{{.HostConfig.NetworkMode}}' $c)\"; done",
         timeout=30)
-    return _cap(out)
+    return _cap(_true_uptime(out))
 
 
 @mcp.tool(annotations={"title": "Container Logs", "readOnlyHint": True})

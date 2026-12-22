@@ -1,13 +1,14 @@
 ---
-description: Check that the agent itself is wired up (paths, connectors, hooks, knowledge base)
+description: Check that the agent itself is wired up (paths, connectors, hooks, knowledge base); starts every connector once, which signs in to the UniFi console
 ---
 
 Look at your own wiring. Read only. Report a short list, each line good, worth a look or broken,
 and end with the single most useful next step.
 
-1. **Paths and connectors:** `python scripts/startup_check.py --deep` starts every connector and
-   counts its tools. For one that doesn't start, `python connectors/smoketest.py --active <name>`
-   shows the error.
+1. **Paths and connectors:** `python scripts/startup_check.py --deep` starts every connector once and
+   counts its tools. Starting a UniFi one signs in to the console, so it leaves out any whose last
+   sign-in failed. One with "no answer this time" has the reason in its row;
+   `python connectors/smoketest.py --active <name>` starts it with made-up settings and shows more.
 2. **Live reads:** one cheap read through each connector that has tools in this session. Leave
    alone any that `network/health/lockout_state.json` shows as locked. A name with a slash, such as
    `home-server/sudo`, locks only that part.

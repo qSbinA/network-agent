@@ -12,7 +12,9 @@ add puts the agent's key (local/keys/) on the device, using a password that a pe
 once and that isn't kept. Only a device that refuses keys keeps its password, in
 local/secrets/ssh-<device>.json; this script reads it itself and never prints it. Host keys
 are kept in local/known_hosts, and a changed one stops the link. Every command is logged in
-local/logs/reach.jsonl. Nothing here asks before a change or blocks one.
+local/logs/reach.jsonl. While changes are off, add and remove stop before they touch a
+device; list, test, skip and remove --record-only work all the same. run asks nothing and
+blocks nothing.
 
 A link of another kind is noted with: add <device> --kind api|web --address <url> --note "<how>"
   --check           what is set, by name only
@@ -123,9 +125,8 @@ def with_library(line):
     if os.path.normcase(os.path.realpath(sys.prefix)) == os.path.normcase(os.path.realpath(os.path.join(lib.LOCAL, "venvs", "reach"))):
         return
     if not lib.venv_ready("reach", lib.REACH_NEEDS):
-        if not lib.allowed("Install the SSH library (paramiko)? It goes into local/venvs/reach/ in this folder.", line):
+        if not lib.may_install({"the SSH library": lib.REACH_NEEDS}, line):
             raise Stop("The SSH library isn't installed yet, so no device was contacted.", PERSON)
-        options.yes = True  # the answer covers uv as well
         lib.build_venv("reach", lib.REACH_NEEDS, line)
     sys.stdout.flush()
     sys.exit(subprocess.call([lib.venv_python("reach"), os.path.abspath(__file__)] + sys.argv[1:],
@@ -219,14 +220,24 @@ def refused(error):
     return isinstance(error, paramiko.AuthenticationException)
 
 
-def explained(link, error):
-    """A plain reason, as a Stop."""
+def never_worked(link):
+    """The agent's key was never put on this device, as far as anyone here knows."""
+    return link.get("method") == "key" and not link.get("last_ok")
+
+
+def explained(link, error, typed=False):
+    """A plain reason, as a Stop. `typed`: a person just typed the password that was refused."""
     if isinstance(error, Stop):
         return error
     if isinstance(error, HostKeyChanged):
         return Stop("STOPPED: %s shows a different host key than before, so nothing was sent. Either it was reset or replaced, or "
                     "something else answers at its address. Find out which. If you know why, run remove and then add again."
                     % link["device"], CHANGED)
+    if refused(error) and never_worked(link) and not typed:
+        way = ("The user adds it in the Device SSH setting of UniFi Network; add prints it" if link.get("type") == "unifi" else
+               "To put it there, the user runs this in their own terminal and types the password once")
+        return Stop("%s answers, but it doesn't take the agent's key: nobody has put it there yet, or it isn't there any more. %s:\n  %s"
+                    % (link["device"], way, lib.person_line("reach.py", "add", link["device"])), PERSON)
     if refused(error):
         return Stop("%s refused the sign-in, and it isn't tried again by itself. To type the password once more, the user runs: %s"
                     % (link["device"], lib.person_line("reach.py", "add", link["device"])))
@@ -237,6 +248,18 @@ def ask_person(link, why):
     save_link(dict(link, status="needs-user", note=why))
     return Stop("%s is waiting for a person: %s.\nThe user runs this in their own terminal and types the password there, hidden:\n  %s"
                 % (link["device"], why, lib.person_line("reach.py", "add", link["device"])), PERSON)
+
+
+# ---------- may it change something? ----------
+def need_changes(device, what, words, more=""):
+    """add and remove change a device, so they need the user's yes to changes. Raised before anything is contacted."""
+    if lib.changes_answer() is True:
+        return
+    raise Stop("Changes are off%s, so %s %s wasn't contacted.\nThe user switches them on in their own terminal:\n  %s\n"
+               "Or, after they said yes to it in the chat: %s\nThen: %s%s"
+               % ("" if lib.changes_answer() is False else " until setup's question about them is answered", what, device,
+                  lib.person_line("setup.py", "--changes", "on"), lib.agent_line("setup.py", "--changes", "on", "--yes"),
+                  lib.agent_line("reach.py", *words), more), PERSON)
 
 
 # ---------- add ----------
@@ -320,11 +343,15 @@ def cmd_add(a):
     if old.get("last_ok") and (old["address"], old["port"], old["user"]) != (link["address"], link["port"], link["user"]):
         raise Stop("%s already has a link to %s@%s. Run remove first, so that the key doesn't stay behind there."
                    % (a.device, old["user"], old["address"]), USAGE)
+    if old.get("last_ok") and (old.get("type") == "unifi") != (link["type"] == "unifi"):
+        raise Stop("%s already works as type %s, and the key sits elsewhere for type %s. Leave --type out, or run remove first, "
+                   "so that the key doesn't stay behind." % (a.device, old.get("type"), link["type"]), USAGE)
     if options.dry_run:
         save_link(dict(link, status="needs-user", note="dry run: nothing was contacted"))
         print("Dry run: noted %s (%s@%s). It would put the agent's key on it." % (a.device, link["user"], link["address"]))
         return 0
-    save_link(link)
+    save_link(link if link["note"] or link["status"] == "works" else dict(link, note="the agent's key isn't on it yet"))
+    need_changes(a.device, "no key was put anywhere and", ["add", a.device])
     with_library(lib.agent_line("reach.py", "add", a.device))
     public = lib.ensure_key()
     wait_for_port(link)
@@ -353,7 +380,7 @@ def cmd_add(a):
         client = connect(link, password=password)
     except Exception as e:
         save_link(dict(link, status="needs-user", note="the sign-in failed on " + today()))
-        raise explained(link, e)
+        raise explained(link, e, typed=True)
     try:
         if keys:
             print("Putting the agent's key on %s." % a.device)
@@ -414,11 +441,13 @@ def cmd_test(a):
         return 0
     with_library(lib.agent_line("reach.py", "test", a.device))
     try:
-        # A UniFi device got its key through the setting, so this can be the first contact.
+        # Before the first success this can be the first contact: a UniFi device gets its key through the setting, and
+        # with changes off add stops before it.
         lib.ensure_key()
-        (connect(link, learn=True) if link["type"] == "unifi" else sign_in(link)).close()
+        (connect(link, learn=True) if never_worked(link) else sign_in(link)).close()
     except Exception as e:
-        if isinstance(e, HostKeyChanged) or refused(e):  # a device that is only switched off keeps its mark
+        # A device that is only switched off keeps its mark, and one that never had the key keeps the note that says so.
+        if isinstance(e, HostKeyChanged) or refused(e) and not never_worked(link):
             save_link(dict(link, status="needs-user", note=("its host key changed, seen on " if isinstance(e, HostKeyChanged)
                                                             else "it refused the sign-in on ") + today()))
         raise explained(link, e)
@@ -474,6 +503,8 @@ def cmd_remove(a):
         print("The agent's key sits in one setting for all access points and switches. To take it out: UniFi Network > UniFi Devices > "
               "Device Updates and Settings > Device SSH Settings, delete the key named network-agent, and save.")
     elif link.get("last_ok") and link.get("method") == "key" and not options.dry_run and not a.record_only:
+        need_changes(a.device, "the key wasn't taken off and", ["remove", a.device],
+                     "\nTo forget only the link and leave the key on the device: add --record-only")
         with_library(lib.agent_line("reach.py", "remove", a.device))
         print("Taking the agent's key off %s." % a.device)
         start = time.time()
@@ -511,7 +542,8 @@ def cmd_list(a):
         print("No links yet. Start with: %s" % lib.agent_line("reach.py", "add", "<device>"))
     for l in links:
         print("%-20s | %-4s | %-10s | %-8s | %-20s | %s"
-              % (l["device"], l.get("kind", ""), l.get("status", ""), l.get("method") or "-", l.get("address", ""), l.get("note", "")))
+              % (l["device"], l.get("kind", ""), l.get("status", ""), "-" if never_worked(l) else l.get("method") or "-",
+                 l.get("address", ""), l.get("note", "")))
 
 
 def check():

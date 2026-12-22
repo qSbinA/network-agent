@@ -2,7 +2,7 @@
 of cameras. It asks the console directly, without the MCP server, and changes
 nothing.
 
-This test was never run against a real console with Protect.
+So far it ran against one real console with Protect.
 
 Run it with the setup tools, or: python selftest.py
 """

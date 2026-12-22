@@ -4,13 +4,22 @@ This file explains each **kind** of path: what it is good for, how to use it and
 enable it. Which ones exist here, and whether they answer right now, is in the startup table:
 
     python scripts/startup_check.py            a few seconds; runs by itself at session start
-    python scripts/startup_check.py --deep     also starts each connector and counts its tools
-    python scripts/startup_check.py --login    also signs in, but skips each device that wrong sign-ins can lock or slow down
+    python scripts/startup_check.py --deep     also starts each connector once and counts its tools
+    python scripts/startup_check.py --login    also tests the sign-in where wrong ones can't lock anything
 
-`--login` skips every connector whose `connector.json` says `lockout: true`, and all the
-connectors that ship say so. Their rows therefore stay at "answers, sign-in not tested" and say
-that `--login` skips them. To test one, run `python setup/connectors.py test <name>`; it signs in
-once. When you run it yourself, ask the user first and add `--yes`.
+**Starting a UniFi Network, Access or Protect connector signs in to the console**, in a new session
+and with `--deep` alike. `--deep` starts none whose last sign-in failed: one that is locked in
+`network/health/lockout_state.json`, or whose last test failed. "No answer this time" means that
+the connector itself gave none; it isn't started again by itself, so look at the reason first.
+
+`--login` leaves out every connector whose `connector.json` says `lockout: true`, and all that
+ship say so. Test one at a time instead: `python setup/connectors.py test <name>` signs in once.
+When you run it yourself, ask the user first and add `--yes`. The table then says "answers, sign-in
+passed on <date>" (or "failed on") until the connector is configured again or archived; an edit
+of the files by hand doesn't clear it. "Works" is only for what was proved just now.
+
+The control screen (`/control`) shows the same table as lights and runs the same tools; after a press
+there, read the files again instead of trusting what you saw earlier in the session.
 
 The table is built from `connectors/active/`, `local/links.json` and the user's settings. The
 devices themselves, their addresses and what depends on what are in `network/`
@@ -47,7 +56,8 @@ Best for logs, captures, services, and for what no connector shows.
   (`local/keys/`), or, where a device refuses keys, with a password the user typed once, which
   you never see. Every command is logged.
 - `reach.py list` shows the links, `test <device>` tries one, `remove <device>` takes your key
-  off again.
+  off again. While changes are off, `add` and `remove` stop before they touch a device and name
+  the switch; `list`, `test`, `skip` and `remove --record-only` work all the same.
 - Device host keys are kept in `local/known_hosts`. When one changes, the tool stops: find out
   why (a reset, a replacement, something else at that address) before you add it again.
 - **Enable:** `/reach`, or `python setup/reach.py add <device>`. What the user does:

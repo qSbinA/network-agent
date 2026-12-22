@@ -6,7 +6,7 @@ A connector lets the agent talk to one kind of device. They all ship in `archive
 |---|---|---|
 | [unifi-network](archive/unifi-network/README.md) | UniFi gateway, switches, Wi-Fi, clients | recipe |
 | [unifi-access](archive/unifi-access/README.md) | UniFi doors | recipe |
-| [unifi-protect](archive/unifi-protect/README.md) | UniFi cameras (not tried on a real console yet) | recipe |
+| [unifi-protect](archive/unifi-protect/README.md) | UniFi cameras (only read from on a real console so far) | recipe |
 | [unifi-talk](archive/unifi-talk/README.md) | UniFi phones | our code |
 | [hikvision](archive/hikvision/README.md) | Hikvision recorder and cameras | our code |
 | [ht813](archive/ht813/README.md) | Grandstream HT813 telephone adapter | our code |
@@ -22,8 +22,10 @@ Claude Code runs `common/launch.py <name>` with the connector's own Python. The 
 ```
 python connectors/common/launch.py <name> --check           what is set, and how the switches stand
 python connectors/common/launch.py <name> --clear-lockout   after you corrected a rejected password
-python setup/connectors.py test <name>                      sign in once and read
+python setup/connectors.py test <name>                      sign in once and read; the table keeps the day
 ```
+
+The Connectors tab of the control screen (`/control`) has a button for the last two.
 
 ## Checking them
 
@@ -40,5 +42,7 @@ Copy the folder that is most like yours in `archive/`. It holds:
 - `server.py`, or for a recipe only the start command.
 - `selftest.py`, which signs in once, reads, and changes nothing. `common/selftest_kit.py` helps.
 - `README.md`: which device, what it reads, what it changes, what is risky.
+
+The control screen needs nothing extra: it takes the name, the questions and whether wrong passwords can lock the device from `connector.json`.
 
 Rules for a server: every tool that changes something goes through `gated_mutation` in `common/home_mcp_common.py` with a switch from the manifest; what counts as a read is decided by an exact form, never by a word somewhere in a command; a rejected password is never tried twice (`FailClosedLatch`), nor is one whose answer stayed unclear; output goes through `redact`; success means that the new value was read back.

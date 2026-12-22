@@ -2,7 +2,7 @@
 """setup.py - the first run of Network Agent.
 
   python setup/setup.py                    asks what it needs, in your own terminal
-  python setup/setup.py --changes on|off   may the agent change things? counts from the next session
+  python setup/setup.py --changes on|off   may the agent change things? counts from the next session, for its SSH keys at once
   python setup/setup.py --check            what is set, by name only
 
 It checks this computer, makes the agent's keys and its empty knowledge base (network/), finds
@@ -26,7 +26,7 @@ import connectors
 from setup_lib import PERSON, Stop, manifest, options, registry
 
 CORE = manifest.CORE
-CLAUDE_WANTED = (2, 1, 295)  # the hooks use a setting that came with this version
+CLAUDE_WANTED = (2, 1, 299)  # the control screen needs this version
 
 ACCOUNT = {
     "UniFi OS": """
@@ -92,7 +92,7 @@ def check_computer():
     if not number:
         print("note     the claude command isn't here. That is fine with the desktop app; else see https://code.claude.com/docs")
     elif tuple(map(int, number.groups())) < CLAUDE_WANTED:
-        print("note     Claude Code %s works, but %d.%d.%d or newer is better. Update it with: claude update" % ((number.group(0),) + CLAUDE_WANTED))
+        print("note     Claude Code %s works, but the control screen (/control) needs %d.%d.%d or newer. Update it with: claude update" % ((number.group(0),) + CLAUDE_WANTED))
     else:
         print("ok       Claude Code %s" % number.group(0))
     print("ok       uv" if lib.find_uv() else "missing  uv, which builds the connectors' environments")
@@ -100,19 +100,17 @@ def check_computer():
 
 
 def install_helpers():
-    """uv and the SSH library, after one question. True when both are there."""
+    """The SSH library, after the one question that also covers the first connector. True when it is there."""
     if options.dry_run:
         print("Dry run: nothing is installed.")
         return True
-    if lib.find_uv() and lib.venv_ready("reach", lib.REACH_NEEDS):
-        return True
-    if not lib.allowed("Install what is missing? It all goes into the local/ folder in here.", lib.agent_line("setup.py")):
-        return False
-    options_yes, options.yes = options.yes, True  # this answer covers uv as well
-    try:
-        lib.build_venv("reach", lib.REACH_NEEDS, lib.agent_line("setup.py"))
-    finally:
-        options.yes = options_yes
+    core = (registry.connector(CORE) or {}).get("requires")
+    needed = {"the SSH library": lib.REACH_NEEDS} if not lib.venv_ready("reach", lib.REACH_NEEDS) else {}
+    if core and not lib.venv_ready(CORE, core):
+        needed["the connector " + CORE] = core
+    if needed and not lib.may_install(needed, lib.agent_line("setup.py")):
+        return lib.venv_ready("reach", lib.REACH_NEEDS)
+    lib.build_venv("reach", lib.REACH_NEEDS, lib.agent_line("setup.py"))
     return True
 
 
@@ -244,7 +242,7 @@ def switch_changes(to):
         print("Or, after they said yes to it in the chat: %s" % lib.agent_line("setup.py", "--changes", "on", "--yes"))
         return PERSON
     new = lib.set_changes(to == "on")
-    print("Changes are %s%s. It counts from the next session." % (to, "" if new else " already"))
+    print("Changes are %s%s. It counts from the next session; for putting the agent's key on a device or taking it off, at once." % (to, "" if new else " already"))
 
 
 # ---------- the whole run ----------
@@ -254,7 +252,9 @@ def show_check():
         print("%-28s %s" % (key, "MISSING" if key in todo else "set"))
     print("%-28s %s" % ("SSH library", "set" if lib.venv_ready("reach", lib.REACH_NEEDS) else "MISSING"))
     connectors.check()
-    print("Setup is %s." % ("not finished" if todo else "finished"))
+    test = registry.sign_in_tests().get(CORE) or {}
+    failed = ", but the last sign-in test of %s failed on %s" % (CORE, test.get("date")) if test.get("passed") is False else ""
+    print("Setup is %s." % ("not finished" if todo else "finished" + failed))
     return 1 if todo else 0
 
 

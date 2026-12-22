@@ -86,18 +86,21 @@ def main():
     checks["a name lookup that hangs for 60 s doesn't lose the table (%.1f s)" % seconds] = \
         seconds < 12 and "not reachable" in rows.get("example-slow", "") and "UniFi cloud" in text
     checks["an open port is not called working"] = "answers, sign-in not tested" in rows.get("example-core", "")
-    checks["a missing secret is named"] = "not enabled: needs NEW_PASSWORD " in rows.get("example-new", "")
+    checks["a missing secret is named"] = "not enabled: needs NEW_PASSWORD, NEW_HOST " in rows.get("example-new", "")
     checks["SSH links are counted"] = "1 of 1 answer" in text
     hook, seconds = run(root, "hooks/session_start.py", '{"source": "startup"}', PYTHONPATH=os.path.join(root, "lib"))
     checks["the session-start hook carries the table and the first run (%.1f s)" % seconds] = \
         "example-slow" in hook and "First run: next step /reach" in hook
+    write(root, "local/sign-in-tests.json", {"example-core": {"date": "2030-01-31", "passed": True}})
+    dated, _ = run(root, "scripts/startup_check.py")
+    checks["a passed sign-in test is shown with its day"] = "answers, sign-in passed on 2030-01-31" in dated
     checks["no made-up password is printed"] = "made-up-one" not in text + hook and "made-up-two" not in text + hook
 
     door.close()
     shutil.rmtree(root, ignore_errors=True)
     for name, ok in checks.items():
         print(("PASS  " if ok else "FAIL  ") + name)
-    print("SELFTEST_OK" if all(checks.values()) else "FAILED\n" + fresh + text + hook)
+    print("SELFTEST_OK" if all(checks.values()) else "FAILED\n" + fresh + text + hook + dated)
     return 0 if all(checks.values()) else 1
 
 

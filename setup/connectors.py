@@ -4,7 +4,7 @@
   python setup/connectors.py list
   python setup/connectors.py activate <name>    switch it on (again: renew it after an update)
   python setup/connectors.py configure <name>   type its address and password, in your own terminal
-  python setup/connectors.py test <name>        sign in once and read
+  python setup/connectors.py test <name>        sign in once and read; the table keeps the day it passed
   python setup/connectors.py archive <name>     switch it off and forget its settings
 
 activate copies connectors/archive/<name>/ to connectors/active/<name>/ and builds its
@@ -20,6 +20,7 @@ Exit codes: 0 done, 1 failed, 2 wrong usage, 3 a person has to do a step.
 """
 
 import argparse
+import datetime
 import filecmp
 import json
 import os
@@ -35,6 +36,7 @@ from unifi_console import console_kind  # noqa: F401  (setup.py uses it too)
 
 MCP = registry.path(".mcp.json")
 LAUNCH = registry.path("connectors", "common", "launch.py")
+TESTS = os.path.join(lib.LOCAL, "sign-in-tests.json")
 
 
 # ---------- one connector's folders and settings ----------
@@ -116,7 +118,18 @@ def store(name, plain, secret):
             changed = lib.save(MCP, document) or changed
         else:
             changed = lib.save(noted_file(name), dict(registry.read_json(noted_file(name), {}), **plain)) or changed
+    if changed:
+        note_test(name, None)  # the last test was of the old values
     return changed
+
+
+def note_test(name, passed):
+    """Keep the day of the last sign-in test and whether it passed, nothing else. None forgets it."""
+    tests = {k: v for k, v in registry.sign_in_tests().items() if k != name}
+    if passed is not None:
+        tests[name] = {"date": datetime.date.today().isoformat(), "passed": passed}
+    if tests or os.path.isfile(TESTS):
+        lib.save(TESTS, tests)
 
 
 def given_settings(data, pairs):
@@ -269,8 +282,15 @@ def finish(name, data, changed):
     allow = (registry.read_json(registry.path(".claude", "settings.local.json"), {}).get("permissions") or {}).get("allow") or []
     here = registry.mcp_blocks().get(name, {}).get("command") == lib.venv_python(name)  # not so after the folder was moved
     if not changed and here and any(its_rule(name)(r) for r in allow):
-        print("%s is on already; nothing changed." % name)
-        return 0
+        test = registry.sign_in_tests().get(name) or {}
+        if test.get("passed") is not False:
+            print("%s is on already; nothing changed." % name)
+            return 0
+        print("%s is on already; nothing changed. But its last sign-in test failed on %s. To correct the address or the password, "
+              "the user runs this in their own terminal:" % (name, test.get("date")))
+        print("  " + lib.person_line("connectors.py", "configure", name))
+        print("If both are right and the device was only away, test it again: %s" % lib.agent_line("connectors.py", "test", name))
+        return 1
     switch_on(name, data)
     code = self_test(name, data, first=True)
     print("Its tools appear in a new session. Approve %s when Claude Code asks." % name)
@@ -297,6 +317,7 @@ def self_test(name, data, first=False):
     for value in sorted(registry.secret_values(), key=len, reverse=True):
         text = text.replace(value, "***")
     print("  " + text.strip().replace("\n", "\n  "))
+    note_test(name, not done.returncode)
     if done.returncode:
         print("The self-test of %s failed. If the password was refused, type it again: %s"
               % (name, lib.person_line("connectors.py", "configure", name)))
@@ -376,6 +397,7 @@ def cmd_archive(a):
     target, venv = folder(name, "active"), os.path.join(lib.LOCAL, "venvs", name)
     secret = os.path.join(lib.LOCAL, "secrets", name + ".json")
     was_on = switch_off(name)
+    note_test(name, None)
     there = [p for p in (secret, venv, target) if os.path.exists(p)]
     if not there and not was_on:
         print("%s is off already; nothing changed." % name)

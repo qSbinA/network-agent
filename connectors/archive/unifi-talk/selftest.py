@@ -4,6 +4,7 @@ switch is off, so nothing can be changed.
 Run it with the setup tools, or: python selftest.py [--offline]
 --offline tests only the parts that need no console.
 """
+import logging
 import re
 import sys
 from pathlib import Path
@@ -17,6 +18,7 @@ OFFLINE = "--offline" in sys.argv
 launch.prepare_selftest(HERE, offline=OFFLINE)
 sys.path.insert(0, str(HERE))
 import server  # noqa: E402  (reads its settings when it loads)
+logging.getLogger("httpx").setLevel(logging.WARNING)  # it would print each request with the address
 
 checks = Checks("unifi-talk")
 

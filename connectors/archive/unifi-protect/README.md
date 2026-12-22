@@ -1,6 +1,6 @@
 # UniFi Protect
 
-> **Not tried on a real console yet.** This recipe was started with made-up settings and it lists its tools; nobody has connected it to a console with Protect. Run the self-test first, and [tell us](https://github.com/qSbinA/network-agent/issues) how it went.
+> **Hardly tried yet.** On one real console with Protect it signed in and read. No change was tried on one. Run the self-test first, and [tell us](https://github.com/qSbinA/network-agent/issues) how it went.
 
 **Device:** a UniFi console or recorder with the Protect application, and through it cameras, sensors, lights, chimes and alarms.
 
@@ -17,4 +17,4 @@ This is an install recipe, not our code. The server is [unifi-mcp](https://githu
 - Switching off recording, deleting a recording, disarming an alarm or restarting a camera leaves a gap that can't be filled later.
 - Snapshots, faces and plates show real people. They stay on your computer, but whatever the agent looks at is also read by Claude.
 
-**Good to know:** `protect_tool_index` finds a tool and says which of three runs it: `protect_read`, `protect_change` or `protect_disrupt`.
+**Good to know:** `protect_tool_index` finds a tool and says which of three runs it: `protect_read`, `protect_change` or `protect_disrupt`. It signs in as soon as it starts. The alarm's state can't be read while the console's global alarm manager is on: [what it can't show](../../../RECIPES.md#what-the-unifi-connectors-cant-show).

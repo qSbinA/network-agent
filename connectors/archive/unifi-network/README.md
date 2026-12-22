@@ -21,4 +21,5 @@ This is an install recipe, not our code. The server is [unifi-mcp](https://githu
 - The server starts with a few general tools. `unifi_tool_index` finds the right one among more than 200 and says which of three runs it: `unifi_read`, `unifi_change`, or `unifi_disrupt` for deleting, interrupting service or changing who gets in.
 - A phone or laptop that sleeps looks offline. That is normal.
 - Cameras or devices behind another recorder or router don't show up as clients.
-- Too many wrong sign-ins block the account for a while.
+- It signs in as soon as it starts, in every session. Too many wrong sign-ins block the account for a while.
+- Wi-Fi details in the client list, a client's last access point and the switch count can be missing or old: [what it can't show](../../../RECIPES.md#what-the-unifi-connectors-cant-show).

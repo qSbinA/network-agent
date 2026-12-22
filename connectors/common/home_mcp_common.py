@@ -387,6 +387,20 @@ def gated_mutation(tool_name: str, args: dict, read_before_state,
 _rejected_here: dict = {}  # lock name -> detail, for the life of this process
 
 
+def _when_free(action, seconds=3.0):
+    """Do something with the lock file. Windows refuses it for the instant that
+    another connector reads or replaces it, which happens when several start at
+    once, so a refusal counts only when it lasts."""
+    deadline = time.time() + seconds
+    while True:
+        try:
+            return action()
+        except PermissionError:
+            if time.time() > deadline:
+                raise
+            time.sleep(0.02)
+
+
 class FailClosedLatch:
     """Never retry a password that a device has rejected.
 
@@ -425,7 +439,8 @@ class FailClosedLatch:
         fd = None
         while True:
             try:
-                fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                fd = _when_free(lambda: os.open(
+                    lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
                 break
             except FileExistsError:
                 try:
@@ -446,7 +461,7 @@ class FailClosedLatch:
             if fd is not None:
                 os.close(fd)
             try:
-                os.unlink(lock_path)
+                _when_free(lambda: os.unlink(lock_path))
             except OSError:
                 pass
 
@@ -454,8 +469,8 @@ class FailClosedLatch:
         """Every lock. A missing file means none; one that can't be read is an
         error, because it may hold a lock."""
         try:
-            with open(self.state_file, "r", encoding="utf-8") as f:
-                data = json.load(f)
+            data = json.loads(_when_free(
+                lambda: self.state_file.read_text(encoding="utf-8")))
         except FileNotFoundError:
             return {}
         except (OSError, ValueError) as e:
@@ -477,7 +492,7 @@ class FailClosedLatch:
         tmp = "%s.tmp.%d" % (self.state_file, os.getpid())
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=1, sort_keys=True)
-        os.replace(tmp, self.state_file)
+        _when_free(lambda: os.replace(tmp, self.state_file))
 
     # -- public -------------------------------------------------------------
     def check(self):
@@ -711,12 +726,13 @@ def cap_output(text: str, max_chars: int = 20000, head: float = 0.7) -> str:
     if len(text) <= max_chars:
         return text
     head = min(max(head, 0.05), 0.95)
-    marker_budget = 40
+    marker_budget = 100
     keep = max(max_chars - marker_budget, 200)
     head_n = int(keep * head)
     tail_n = keep - head_n
     omitted = len(text) - head_n - tail_n
-    marker = "\n[TRUNCATED %d chars]\n" % omitted
+    marker = ("\n[TRUNCATED %d chars HERE: this part of the answer is missing. Ask "
+              "for less at a time to see it]\n" % omitted)
     if tail_n <= 0:
         return text[:head_n] + marker.rstrip("\n")
     return text[:head_n] + marker + text[-tail_n:]

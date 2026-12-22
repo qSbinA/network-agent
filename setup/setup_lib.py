@@ -35,7 +35,7 @@ KEY = os.path.join(LOCAL, "keys", "agent_key")
 DRY_MARK = os.path.join(LOCAL, "dry-run.txt")
 CHANGES, TOKEN = "AGENT_MAY_CHANGE", manifest.TOKEN_KEY
 UV_VERSION = "0.11.26"
-REACH_NEEDS = {"python": ">=3.12", "packages": ["paramiko==5.1.0"]}
+REACH_NEEDS = {"python": "3.13", "packages": ["paramiko==5.1.0"]}  # the same Python as the first connector, so setup gets one
 FAILED, USAGE, PERSON = 1, 2, 3
 NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}
 
@@ -51,6 +51,7 @@ class Stop(Exception):
 # ---------- options, the same for all three ----------
 class options:  # filled in by read_options()
     answers, dry_run, check, yes, typing = {}, False, False, False, False
+    install = None  # the answer to the one question about installing, once it was asked
 
 
 def common_options():
@@ -297,7 +298,7 @@ def install_uv():
     name = "install.ps1" if os.name == "nt" else "install.sh"
     url = "https://astral.sh/uv/%s/%s" % (UV_VERSION, name)
     print("Installing uv %s into local/uv/ ..." % UV_VERSION)
-    with tempfile.TemporaryDirectory() as temp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         script = os.path.join(temp, name)
         try:
             if shutil.which("curl"):  # Python on a Mac may lack the certificates that curl has
@@ -307,21 +308,13 @@ def install_uv():
                     f.write(r.read())
             command = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script] if os.name == "nt" else ["sh", script]
             done = subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=600, stdin=subprocess.DEVNULL,
-                                  env=dict(os.environ, UV_UNMANAGED_INSTALL=os.path.join(LOCAL, "uv")))
+                                  env=dict(os.environ, UV_UNMANAGED_INSTALL=os.path.join(LOCAL, "uv"), TEMP=temp, TMP=temp, TMPDIR=temp))
             problem = done.stderr.strip()[-400:] if done.returncode else ""
         except (OSError, subprocess.SubprocessError) as e:
             problem = type(e).__name__
     if problem or not find_uv():
         raise Stop("uv could not be installed (%s). Install it yourself, https://docs.astral.sh/uv/ says how, and run this again."
                    % (problem or "its program isn't there"))
-
-
-def ensure_uv(line):
-    if find_uv():
-        return
-    if not allowed("Install uv, which builds the connectors' environments? It goes into local/uv/ in this folder.", line):
-        raise Stop("uv is missing, so nothing could be built.", PERSON)
-    install_uv()
 
 
 def venv_python(name):
@@ -338,14 +331,31 @@ def venv_ready(name, requires):
     return registry.read_json(stamp) == built_from(requires) and os.path.isfile(venv_python(name))
 
 
+def may_install(needed, line):
+    """Ask once before anything is downloaded, and name all of it. `needed`: {what it is for: its `requires`}."""
+    if options.install is None:
+        print("This has to be installed. What isn't on this computer yet comes from the internet, and all of it goes into local/ in this folder:")
+        if not find_uv():
+            print("  - uv %s, the program that builds the environments" % UV_VERSION)
+        print("  - Python %s for them, separate from the computer's own" % " and ".join(sorted({r["python"] for r in needed.values()})))
+        for what, requires in needed.items():
+            print("  - %s: %s, and the packages these need" % (what, ", ".join(requires["packages"])))
+        options.install = allowed("Install what is missing?", line)
+    return options.install
+
+
 def build_venv(name, requires, line):
-    """Build local/venvs/<name>/ from a manifest's `requires`. True when something was built."""
+    """Build local/venvs/<name>/ from a manifest's `requires`. True when something was built. A connector that the
+    user asked for brings its packages without a question; uv is asked about, and setup.py asks before all of it."""
     if options.dry_run:
         print("  Dry run: local/venvs/%s/ is not built." % name)
         return False
     if venv_ready(name, requires):
         return False
-    ensure_uv(line)
+    if (options.install is False or not find_uv()) and not may_install({"the connector " + name: requires}, line):
+        raise Stop("Nothing was installed, so %s can't be used yet." % name, PERSON)
+    if not find_uv():
+        install_uv()
     folder, uv = os.path.join(LOCAL, "venvs", name), find_uv()
     os.makedirs(LOCAL, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "PYTHONPATH", "PYTHONHOME")}

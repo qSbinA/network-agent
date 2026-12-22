@@ -39,8 +39,10 @@ python -m compileall -q .
 python connectors/validate.py
 python setup/make_examples.py --check
 python scripts/startup_check.py
+node --test .claude/skills/network-agent-screen/tests/screen.test.mjs .claude/skills/network-agent-screen/tests/tools.test.mjs
 ```
 
+- The last line tests the control screen and needs [Node](https://nodejs.org), a current version. You only need it if you change the screen, or the words and options of a tool that the screen runs. Its [README](.claude/skills/network-agent-screen/README.md) has two more checks.
 - The hooks, the startup check and the setup tools use only what comes with Python, so that a fresh download works at once. Please keep it that way.
 - No drive letters, and no paths that exist only on your computer.
 - Write for somebody who has never set up a network: plain words, short sentences.

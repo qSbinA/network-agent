@@ -41,9 +41,24 @@ you what it would do.
 Once a month: `/health`, then `/audit`, then "Read network/known-issues.md and tell me what keeps
 coming back."
 
+## What the UniFi connectors can't show
+These three run a program made by someone else, in the version tested here. Seen on a real network:
+
+| Ask about | What you get | Better |
+|---|---|---|
+| clients on Wi-Fi (`unifi_list_clients`) | network name, channel and signal can be missing or "Unknown" | the details of one client, or the console's page |
+| where a client is (`unifi_get_client_details`) | the last access point can be an old one | go by it only while the client is connected |
+| how many switches there are (`unifi_get_network_health`) | the count can differ from the device list | the device list |
+| is a door locked or open (`access_get_door_status`) | neither the lock nor the door's position | the door events, or the Access page |
+| visitors (`access_list_visitors`) | nothing without an API key made in Access | add that key: `python setup/connectors.py configure unifi-access` |
+| the alarm (`protect_alarm_get_status`) | an error (400) while the console's global alarm manager is on | the console's page |
+
+Each of the three signs in to the console as soon as it starts, in every new session. After you
+change that password on the console, type the new one with `configure` before the next session.
+
 ## Good to know
 - To let the agent make changes, or to stop it: `python setup/setup.py --changes on` or `off`, in
-  your terminal. It counts from the next session.
+  your terminal. It counts from the next session, for the agent's SSH keys at once.
 - Every change is written down in `network/changelog/`, with how to undo it.
 - Never type a password in the chat. The agent gives you a line to run in your own terminal.
 - After you move or replace equipment, run `/first-scan` again, so the map stays right.

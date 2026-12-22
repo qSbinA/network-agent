@@ -1,6 +1,6 @@
 name: Checks
 
-# Runs on a fresh copy, with nothing installed but Python. It reaches no device.
+# Runs on a fresh copy, with nothing installed but Python and the Node that the runners bring. It reaches no device.
 
 on:
   push:
@@ -58,3 +58,9 @@ jobs:
           echo '{"source": "startup"}' | python hooks/session_start.py | tee "$RUNNER_TEMP/hook.txt"
           grep -q "STARTUP CHECK (quick" "$RUNNER_TEMP/hook.txt"
           grep -q "session context (startup)" "$RUNNER_TEMP/hook.txt"
+
+      # With a stand-in for Claude Code. `node` is the runner's own.
+      - name: The control screen works
+        run: |
+          node --version
+          node --test .claude/skills/network-agent-screen/tests/screen.test.mjs .claude/skills/network-agent-screen/tests/tools.test.mjs
