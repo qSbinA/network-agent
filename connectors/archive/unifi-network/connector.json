@@ -1,0 +1,131 @@
+{
+  "name": "unifi-network",
+  "title": "UniFi Network (gateway, switches, access points, clients)",
+  "kind": "upstream",
+  "devices": [
+    {
+      "vendor": "Ubiquiti",
+      "model": "UDM*, UDR*, UCG*, UDW, UX*, EFG, UCK*, UNVR*, CloudKey*",
+      "ports": [
+        443,
+        8443,
+        8080
+      ],
+      "signature": "Web page titled 'UniFi OS' or 'UniFi Network'; discovery answer on UDP 10001"
+    },
+    {
+      "vendor": "Ubiquiti",
+      "model": "USG*, U6*, U7*, UAP*, USW*, US-*",
+      "ports": [
+        22
+      ],
+      "signature": "Ubiquiti MAC address; managed through the console, not on its own"
+    }
+  ],
+  "config": [
+    {
+      "key": "UNIFI_NETWORK_HOST",
+      "question": "Address of the UniFi console that runs UniFi Network, for example 192.0.2.1",
+      "secret": false
+    },
+    {
+      "key": "UNIFI_NETWORK_USERNAME",
+      "question": "User name (a local account made for the agent, not your ui.com sign-in)",
+      "secret": false
+    },
+    {
+      "key": "UNIFI_NETWORK_PASSWORD",
+      "question": "Password of that account",
+      "secret": true
+    },
+    {
+      "key": "UNIFI_NETWORK_PORT",
+      "question": "HTTPS port of the console",
+      "secret": false,
+      "default": "443"
+    },
+    {
+      "key": "UNIFI_NETWORK_SITE",
+      "question": "Site name, as in the address of the UniFi page",
+      "secret": false,
+      "default": "default"
+    },
+    {
+      "key": "UNIFI_NETWORK_VERIFY_SSL",
+      "question": "Check the console's certificate? true or false (false suits its self-signed one)",
+      "secret": false,
+      "default": "false"
+    },
+    {
+      "key": "UNIFI_NETWORK_API_KEY",
+      "question": "API key, only if you made one in the console; leave empty otherwise",
+      "secret": true,
+      "default": ""
+    }
+  ],
+  "requires": {
+    "python": "3.13",
+    "packages": [
+      "unifi-network-mcp==0.62.1",
+      "unifi-core==0.4.135",
+      "unifi-mcp-shared==0.7.1"
+    ]
+  },
+  "start": {
+    "command": "python",
+    "args": [
+      "-m",
+      "unifi_network_mcp.main"
+    ],
+    "env": [
+      "UNIFI_NETWORK_HOST",
+      "UNIFI_NETWORK_USERNAME",
+      "UNIFI_NETWORK_PASSWORD",
+      "UNIFI_NETWORK_PORT",
+      "UNIFI_NETWORK_SITE",
+      "UNIFI_NETWORK_VERIFY_SSL",
+      "UNIFI_NETWORK_API_KEY",
+      "UNIFI_NETWORK_READ_ONLY",
+      "UNIFI_POLICY_NETWORK_CREATE",
+      "UNIFI_POLICY_NETWORK_UPDATE",
+      "UNIFI_POLICY_NETWORK_DELETE",
+      "UNIFI_POLICY_NETWORK_DESTRUCTIVE"
+    ]
+  },
+  "probe": {
+    "host_key": "UNIFI_NETWORK_HOST",
+    "port": 443
+  },
+  "selftest": "python selftest.py",
+  "lockout": true,
+  "switches": [
+    {
+      "key": "UNIFI_NETWORK_READ_ONLY",
+      "off": "true",
+      "on": "false"
+    },
+    {
+      "key": "UNIFI_POLICY_NETWORK_CREATE",
+      "off": "false",
+      "on": "true"
+    },
+    {
+      "key": "UNIFI_POLICY_NETWORK_UPDATE",
+      "off": "false",
+      "on": "true"
+    },
+    {
+      "key": "UNIFI_POLICY_NETWORK_DELETE",
+      "off": "false",
+      "on": "true"
+    },
+    {
+      "key": "UNIFI_POLICY_NETWORK_DESTRUCTIVE",
+      "off": "false",
+      "on": "true"
+    }
+  ],
+  "safety_tier": "critical",
+  "core": true,
+  "notes": "Tools load when needed: unifi_tool_index finds one and says which tool runs it: unifi_read, unifi_change or unifi_disrupt (deleting, interrupting, or changing who gets in). A change is previewed first and applied with confirm=true; some also need the preview's token. Risky: WAN, networks and VLANs, firewall, DHCP and DNS, port profiles, and restarting or upgrading a device can cut the network or the agent's own way in, so save the settings first. A client that sleeps looks offline. Many wrong sign-ins block the account for a while."
+}

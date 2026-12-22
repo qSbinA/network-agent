@@ -1,0 +1,68 @@
+# First scan
+
+Read `prompts/README.md` first.
+
+**Goal.** A map of this whole network and everything attached to it, and the connectors that fit it
+switched on. Nobody has described this place to you, so find out.
+
+Start from the connection table and combine every path that works: the console's connector, the
+browser, and what this computer sees by itself. The console knows most, so if its connector isn't on,
+get that working first, new session included, unless the person wants to go on without it. Don't stop
+for questions: what only they know goes into your closing message.
+
+## What to find
+- The console and its apps. If nothing lists the apps, go by its page, the ports in the connectors'
+  manifests, and devices that belong to an app.
+- The internet side: provider, modem or fibre box, kind of address, IPv6 and who hands it out, DNS,
+  a backup line.
+- Every gateway, switch and access point, also other makers' with the same Wi-Fi name, and what is
+  plugged in where.
+- Networks, VLANs and Wi-Fi, what is kept apart, and which addresses are reserved. If nothing lists
+  those, look at the servers, network gear and wired devices one by one.
+- Every client that is present: what it most likely is, and why. Of the offline ones the console
+  remembers, list equipment singly and group the rest by kind.
+- Firewall rules, built-in ones too, port forwards and VPNs.
+- Servers and their services, cameras and recorders, door access, phones, smart-home hubs, printers
+  and storage.
+- What depends on what, DNS first.
+
+## The safety line
+Read only, on this person's own networks, with no sign-in beyond the ones already set up. Go gently:
+one ping per address, the neighbor table for those that ignore it, then a few common ports at a time.
+
+## Complete means
+- Each kind above is filled in, marked "none found", or marked "couldn't look", with how you looked.
+- You say where your view ends: other VLANs, devices behind a recorder or second router, things
+  asleep, an app whose connector isn't on yet.
+- Every device is identified by evidence, "most likely" with the reason, or unknown with the next
+  step. A random MAC address names no maker.
+- Your count of clients, other makers' access points included, agrees with the console's list of
+  connected ones, or you can explain the difference. Go by that list, not by a summary or by the
+  status in a history.
+
+## Results
+`topology.md`, `inventory.md` and `ip-plan.md` in `network/`, the file of each system you found, and
+the dates in `INDEX.md`. Weak spots go into `security-debt.md`, faults into `known-issues.md`.
+
+## Then place the connectors
+Compare each device with `devices` and `notes` in every `connectors/archive/*/connector.json`.
+Switch on each one that fits: `python setup/connectors.py activate <name> --set <KEY>=<address>`,
+with the `host_key` from its manifest. It names the secret it still needs. The rest stay archived.
+
+- The UniFi connectors all match a console. One fits only when its app runs there.
+- A likely model is enough if you say which part is a guess. The right maker alone isn't.
+- A connector serves one address: the device that matters most. The others are for `/reach`.
+- `home-server` suits a machine whose containers, DNS or phones others rely on. For any other
+  server, SSH is enough.
+- Say so when the connector's `README.md` doesn't call that model tested.
+
+A device worth reading or controlling that no connector fits goes into `network/next-actions.md` for
+`/new-connector`, the most useful first.
+
+## End with
+1. In a few lines: what is there, what surprised you, what is still unknown.
+2. The connectors you switched on, and why. For each secret still needed: its key name, the one line
+   that sets it, and what to answer to the other questions. The connectors of one console can share
+   its local account.
+3. `local/first-run.json` updated, `next` being `/reach`.
+4. The request to run those lines, start a new session, approve the connectors and type `/reach`.

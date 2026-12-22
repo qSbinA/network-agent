@@ -1,0 +1,30 @@
+# Local to this computer. None of it belongs in a repository.
+
+# Settings and sign-ins
+.env
+.mcp.json
+CLAUDE.local.md
+.claude/settings.local.json
+
+# The agent's own keys, passwords, links, environments, scan results and logs
+local/
+
+# The connectors you switched on (copies of connectors/archive/)
+connectors/active/
+
+# The knowledge base: a map of your network (made from templates/network/)
+/network/
+
+# What the agent and its helpers remember
+/MEMORY.md
+.claude/agent-memory/
+.claude/agent-memory-local/
+.claude/worktrees/
+
+# Python
+__pycache__/
+*.pyc
+
+# System files
+.DS_Store
+Thumbs.db

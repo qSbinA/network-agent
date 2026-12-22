@@ -1,0 +1,144 @@
+{
+  "name": "home-server",
+  "title": "Home server (Linux over SSH, containers, optional phone system)",
+  "kind": "custom",
+  "devices": [
+    {
+      "vendor": "any",
+      "model": "Linux server, NVIDIA Jetson, Raspberry Pi, mini PC, NAS with SSH",
+      "ports": [
+        22
+      ],
+      "signature": "SSH banner of a Linux system, such as 'OpenSSH ... Ubuntu' or '... Debian'"
+    }
+  ],
+  "config": [
+    {
+      "key": "HOME_SERVER_HOST",
+      "question": "Address of the server, for example 192.0.2.50",
+      "secret": false
+    },
+    {
+      "key": "HOME_SERVER_USERNAME",
+      "question": "User name for SSH",
+      "secret": false
+    },
+    {
+      "key": "HOME_SERVER_PASSWORD",
+      "question": "Password of that user (also used for sudo)",
+      "secret": true
+    },
+    {
+      "key": "HOME_SERVER_PORT",
+      "question": "SSH port",
+      "secret": false,
+      "default": "22"
+    },
+    {
+      "key": "HOME_SERVER_SERVICES",
+      "question": "Web pages to check, seen from the server: Name=url, Name=url (leave empty for none)",
+      "secret": false,
+      "default": ""
+    },
+    {
+      "key": "HOME_SERVER_DNS",
+      "question": "Does this server answer DNS for your network? yes or no",
+      "secret": false,
+      "default": "no"
+    },
+    {
+      "key": "HOME_SERVER_CONTAINER_IMPACT",
+      "question": "What stops with a container: container=what stops; container=what stops (leave empty for none)",
+      "secret": false,
+      "default": ""
+    },
+    {
+      "key": "HOME_SERVER_DOCS_DIR",
+      "question": "Folder with notes about the server, such as ~/notes (leave empty for none)",
+      "secret": false,
+      "default": ""
+    },
+    {
+      "key": "HOME_SERVER_ASTERISK_CONTAINER",
+      "question": "Name of the Asterisk container, if the server runs your phones (leave empty for none)",
+      "secret": false,
+      "default": ""
+    },
+    {
+      "key": "HOME_SERVER_PHONE_TRUNKS",
+      "question": "Names of its PJSIP trunks, the one that dials out first (leave empty for none)",
+      "secret": false,
+      "default": ""
+    },
+    {
+      "key": "HOME_SERVER_PHONE_TONE_HZ",
+      "question": "Tones of a busy or ringing line in your country, in Hz, such as 425 or 440,480,620",
+      "secret": false,
+      "default": "425"
+    },
+    {
+      "key": "HOME_SERVER_EMERGENCY_NUMBERS",
+      "question": "If it runs your phones: every emergency number of your country, such as 112, 911, so that none is ever called (leave empty without phones)",
+      "secret": false,
+      "default": ""
+    },
+    {
+      "key": "HOME_SERVER_SHORT_NUMBERS",
+      "question": "Short inside numbers that a test call may ring, such as 101, 102 (leave empty for none)",
+      "secret": false,
+      "default": ""
+    }
+  ],
+  "requires": {
+    "python": ">=3.12",
+    "packages": [
+      "mcp==1.30.0",
+      "paramiko==5.1.0"
+    ]
+  },
+  "start": {
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": [
+      "HOME_SERVER_HOST",
+      "HOME_SERVER_USERNAME",
+      "HOME_SERVER_PASSWORD",
+      "HOME_SERVER_PORT",
+      "HOME_SERVER_SERVICES",
+      "HOME_SERVER_DNS",
+      "HOME_SERVER_CONTAINER_IMPACT",
+      "HOME_SERVER_DOCS_DIR",
+      "HOME_SERVER_ASTERISK_CONTAINER",
+      "HOME_SERVER_PHONE_TRUNKS",
+      "HOME_SERVER_PHONE_TONE_HZ",
+      "HOME_SERVER_EMERGENCY_NUMBERS",
+      "HOME_SERVER_SHORT_NUMBERS",
+      "HOME_SERVER_ALLOW_WRITE",
+      "HOME_SERVER_ALLOW_DANGEROUS",
+      "HOME_AGENT_HMAC_KEY"
+    ]
+  },
+  "probe": {
+    "host_key": "HOME_SERVER_HOST",
+    "port": 22
+  },
+  "selftest": "python selftest.py",
+  "lockout": true,
+  "switches": [
+    {
+      "key": "HOME_SERVER_ALLOW_WRITE",
+      "off": "false",
+      "on": "true"
+    },
+    {
+      "key": "HOME_SERVER_ALLOW_DANGEROUS",
+      "off": "false",
+      "on": "true"
+    }
+  ],
+  "safety_tier": "critical",
+  "core": false,
+  "notes": "Find out what depends on the server before you touch it: a DNS container takes the names of the whole network with it, and Asterisk the phones. Restart one container rather than the server. server_run runs any command, with sudo if asked. The first connection records the host key in local/known_hosts; a changed key stops everything until the user confirms it. server_place_test_call rings a real phone and may cost money; it refuses numbers under seven digits unless they are listed, but no check knows every emergency number. A wrong password, for SSH or for sudo, is tried once."
+}

@@ -1,0 +1,77 @@
+{
+  "name": "ht813",
+  "title": "Grandstream HT813 (telephone adapter)",
+  "kind": "custom",
+  "devices": [
+    {
+      "vendor": "Grandstream",
+      "model": "HT813",
+      "ports": [
+        80,
+        5060
+      ],
+      "signature": "Web sign-in page that names Grandstream; Grandstream MAC address"
+    }
+  ],
+  "config": [
+    {
+      "key": "HT813_HOST",
+      "question": "Address of the adapter, for example 192.0.2.30",
+      "secret": false
+    },
+    {
+      "key": "HT813_USERNAME",
+      "question": "User name on its web page",
+      "secret": false,
+      "default": "admin"
+    },
+    {
+      "key": "HT813_PASSWORD",
+      "question": "Password of its web page",
+      "secret": true
+    },
+    {
+      "key": "HT813_PORT",
+      "question": "Web port",
+      "secret": false,
+      "default": "80"
+    }
+  ],
+  "requires": {
+    "python": ">=3.12",
+    "packages": [
+      "mcp==1.30.0",
+      "httpx==0.29.0"
+    ]
+  },
+  "start": {
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": [
+      "HT813_HOST",
+      "HT813_USERNAME",
+      "HT813_PASSWORD",
+      "HT813_PORT",
+      "HT813_ALLOW_WRITE",
+      "HOME_AGENT_HMAC_KEY"
+    ]
+  },
+  "probe": {
+    "host_key": "HT813_HOST",
+    "port": 80
+  },
+  "selftest": "python selftest.py",
+  "lockout": true,
+  "switches": [
+    {
+      "key": "HT813_ALLOW_WRITE",
+      "off": "false",
+      "on": "true"
+    }
+  ],
+  "safety_tier": "high",
+  "core": false,
+  "notes": "Settings are P numbers: find one by its label, never guess. The device takes a whole page at once, so every value is compared after a change. A restart takes the phone line down for about a minute, and for some minutes after it the sign-in page gives an empty token: that is normal. Restarting again only makes it longer. For a call that fails, ask the phone company's side first. The adapter can answer the line by itself, so an 'answered' call proves nothing."
+}

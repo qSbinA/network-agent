@@ -1,0 +1,60 @@
+name: Checks
+
+# Runs on a fresh copy, with nothing installed but Python. It reaches no device.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Every Python file compiles
+        run: python -m compileall -q .
+
+      - name: Every connector is complete
+        run: python connectors/validate.py
+
+      - name: The example files are up to date
+        run: python setup/make_examples.py --check
+
+      # The startup check and the hook never fail a session, so they always end with 0.
+      # What they print is the proof.
+      - name: The startup check runs with no settings
+        run: |
+          python scripts/startup_check.py | tee "$RUNNER_TEMP/table.txt"
+          grep -q "STARTUP CHECK (quick" "$RUNNER_TEMP/table.txt"
+          grep -q "Not set up yet" "$RUNNER_TEMP/table.txt"
+
+      - name: Setup runs dry, with made-up answers
+        run: python setup/setup.py --answers setup/example-answers.json --dry-run
+
+      - name: The session-start hook runs
+        run: |
+          echo '{"source": "startup"}' | python hooks/session_start.py | tee "$RUNNER_TEMP/hook.txt"
+          grep -q "STARTUP CHECK (quick" "$RUNNER_TEMP/hook.txt"
+          grep -q "session context (startup)" "$RUNNER_TEMP/hook.txt"

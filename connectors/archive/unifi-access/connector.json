@@ -1,0 +1,115 @@
+{
+  "name": "unifi-access",
+  "title": "UniFi Access (doors, readers, visitors)",
+  "kind": "upstream",
+  "devices": [
+    {
+      "vendor": "Ubiquiti",
+      "model": "UDM*, UDR*, UCG*, UDW, UX*, EFG, UCK*, UNVR*, CloudKey*",
+      "ports": [
+        443,
+        12445
+      ],
+      "signature": "UniFi OS console with the Access application; port 12445 is its API"
+    },
+    {
+      "vendor": "Ubiquiti",
+      "model": "UA-*, UAH*, UA Hub*, Intercom*",
+      "ports": [],
+      "signature": "Ubiquiti MAC address; an Access hub, reader or intercom, managed through the console"
+    }
+  ],
+  "config": [
+    {
+      "key": "UNIFI_ACCESS_HOST",
+      "question": "Address of the UniFi console that runs UniFi Access, for example 192.0.2.1",
+      "secret": false
+    },
+    {
+      "key": "UNIFI_ACCESS_USERNAME",
+      "question": "User name (a local account made for the agent, not your ui.com sign-in)",
+      "secret": false
+    },
+    {
+      "key": "UNIFI_ACCESS_PASSWORD",
+      "question": "Password of that account",
+      "secret": true
+    },
+    {
+      "key": "UNIFI_ACCESS_PORT",
+      "question": "HTTPS port of the console",
+      "secret": false,
+      "default": "443"
+    },
+    {
+      "key": "UNIFI_ACCESS_VERIFY_SSL",
+      "question": "Check the console's certificate? true or false (false suits its self-signed one)",
+      "secret": false,
+      "default": "false"
+    },
+    {
+      "key": "UNIFI_ACCESS_API_KEY",
+      "question": "API key, only if you made one in the console; leave empty otherwise",
+      "secret": true,
+      "default": ""
+    }
+  ],
+  "requires": {
+    "python": "3.13",
+    "packages": [
+      "unifi-access-mcp==0.15.1",
+      "unifi-core==0.4.135",
+      "unifi-mcp-shared==0.7.1"
+    ]
+  },
+  "start": {
+    "command": "python",
+    "args": [
+      "-m",
+      "unifi_access_mcp.main"
+    ],
+    "env": [
+      "UNIFI_ACCESS_HOST",
+      "UNIFI_ACCESS_USERNAME",
+      "UNIFI_ACCESS_PASSWORD",
+      "UNIFI_ACCESS_PORT",
+      "UNIFI_ACCESS_VERIFY_SSL",
+      "UNIFI_ACCESS_API_KEY",
+      "UNIFI_ACCESS_READ_ONLY",
+      "UNIFI_POLICY_ACCESS_CREATE",
+      "UNIFI_POLICY_ACCESS_UPDATE",
+      "UNIFI_POLICY_ACCESS_DELETE"
+    ]
+  },
+  "probe": {
+    "host_key": "UNIFI_ACCESS_HOST",
+    "port": 443
+  },
+  "selftest": "python selftest.py",
+  "lockout": true,
+  "switches": [
+    {
+      "key": "UNIFI_ACCESS_READ_ONLY",
+      "off": "true",
+      "on": "false"
+    },
+    {
+      "key": "UNIFI_POLICY_ACCESS_CREATE",
+      "off": "false",
+      "on": "true"
+    },
+    {
+      "key": "UNIFI_POLICY_ACCESS_UPDATE",
+      "off": "false",
+      "on": "true"
+    },
+    {
+      "key": "UNIFI_POLICY_ACCESS_DELETE",
+      "off": "false",
+      "on": "true"
+    }
+  ],
+  "safety_tier": "critical",
+  "core": false,
+  "notes": "Tools load when needed: access_tool_index finds one and says whether access_read, access_change or access_disrupt runs it. Some tools use the API key instead of the account, and which paths exist differs per Access version. Risky: unlocking a door opens the building, and a changed policy or credential can lock people out or let them in. Read who is allowed before a change, and read it again after. A doorbell or intercom press can ring every phone in the building, so don't test with one."
+}

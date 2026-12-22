@@ -1,0 +1,110 @@
+{
+  "name": "hikvision",
+  "title": "Hikvision recorder and cameras",
+  "kind": "custom",
+  "devices": [
+    {
+      "vendor": "Hikvision",
+      "model": "DS-7*, DS-8*, DS-9*, iDS-*",
+      "ports": [
+        80,
+        443,
+        554,
+        8000
+      ],
+      "signature": "Web server that answers /ISAPI/ with a digest sign-in; port 8000 open"
+    },
+    {
+      "vendor": "Hikvision",
+      "model": "DS-2CD*, DS-2DE*, DS-2TD*",
+      "ports": [
+        80,
+        554,
+        8000
+      ],
+      "signature": "A single camera; it answers /ISAPI/ but has no recorder tools"
+    }
+  ],
+  "config": [
+    {
+      "key": "HIKVISION_HOST",
+      "question": "Address of the recorder, for example 192.0.2.20",
+      "secret": false
+    },
+    {
+      "key": "HIKVISION_USERNAME",
+      "question": "User name on the recorder",
+      "secret": false,
+      "default": "admin"
+    },
+    {
+      "key": "HIKVISION_PASSWORD",
+      "question": "Password of that user",
+      "secret": true
+    },
+    {
+      "key": "HIKVISION_PORT",
+      "question": "Web port of the recorder",
+      "secret": false,
+      "default": "80"
+    },
+    {
+      "key": "HIKVISION_USE_HTTPS",
+      "question": "Does that port use HTTPS? true or false",
+      "secret": false,
+      "default": "false"
+    },
+    {
+      "key": "HIKVISION_VERIFY_SSL",
+      "question": "Check its certificate? true or false",
+      "secret": false,
+      "default": "false"
+    },
+    {
+      "key": "HIKVISION_NVR_UTC_OFFSET",
+      "question": "Clock offset of the recorder, such as +01:00; leave empty when it is the same as this computer",
+      "secret": false,
+      "default": ""
+    }
+  ],
+  "requires": {
+    "python": ">=3.12",
+    "packages": [
+      "mcp==1.30.0",
+      "httpx==0.29.0"
+    ]
+  },
+  "start": {
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": [
+      "HIKVISION_HOST",
+      "HIKVISION_USERNAME",
+      "HIKVISION_PASSWORD",
+      "HIKVISION_PORT",
+      "HIKVISION_USE_HTTPS",
+      "HIKVISION_VERIFY_SSL",
+      "HIKVISION_NVR_UTC_OFFSET",
+      "HIKVISION_ALLOW_WRITE",
+      "HOME_AGENT_HMAC_KEY"
+    ]
+  },
+  "probe": {
+    "host_key": "HIKVISION_HOST",
+    "port": 80
+  },
+  "selftest": "python selftest.py",
+  "lockout": true,
+  "switches": [
+    {
+      "key": "HIKVISION_ALLOW_WRITE",
+      "off": "false",
+      "on": "true"
+    }
+  ],
+  "safety_tier": "high",
+  "core": false,
+  "notes": "Wrong sign-ins lock the account for a while. Cameras on the recorder's own PoE ports sit on a private network behind it: manage them through the recorder. A 200 answer doesn't prove a change to a channel, so read it again. On a manual channel, netUnreachable doesn't prove that a camera is gone. Plug-and-play adoption with a wrong stored camera password locks the cameras' accounts. A restart stops all recording for some minutes and is hard on a failing disk."
+}

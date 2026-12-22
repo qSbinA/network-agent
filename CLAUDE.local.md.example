@@ -1,0 +1,16 @@
+# CLAUDE.local.md (yours alone: copy this file to CLAUDE.local.md)
+
+Git ignores the copy, and Claude reads it again after a long session is compacted, so what
+you write here stays in force. Keep it short. Never put a password in it.
+
+## This computer
+- It connects to the network by: <!-- cable or Wi-Fi, and which network -->
+- Good times for a restart or a firmware update: <!-- e.g. weekday mornings -->
+
+## This home or office
+- Things that must stay up: <!-- e.g. the phone line, a medical device, the shop's till -->
+- Who else uses the network, and what they would notice first: <!-- -->
+
+## How I like to work
+- Be brief. Show a change as a short before and after, not as raw data.
+- End a change with what to check and how to undo it.

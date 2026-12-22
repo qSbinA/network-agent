@@ -1,0 +1,67 @@
+name: Something doesn't work
+description: Tell us what went wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. **This page is public.** Leave out passwords, keys, addresses, device names and serial numbers, or replace them with made-up ones.
+        Is it a security problem? Please use the [private report](https://github.com/qSbinA/network-agent/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do or type, what did you expect, and what did you get?
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - First run (/setup)
+        - Finding devices (/first-scan)
+        - Getting into devices (/reach)
+        - Improving the network (/optimize)
+        - A connector
+        - The startup table
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Which device or connector?
+      description: Maker, model and firmware version, if a device is involved.
+      placeholder: "unifi-protect on a Dream Machine, version ..."
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your computer
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Network Agent
+      description: The first line of the startup table shows it, and so does the file VERSION.
+      placeholder: v1 public
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Messages or output
+      description: Copy the text of the error here. Read it first, and take out everything that describes your network.
+      render: text
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: One last look
+      options:
+        - label: I took out passwords, keys, addresses and names that belong to my network.
+          required: true

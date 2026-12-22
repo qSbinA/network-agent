@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Edit(/network/**)",
+      "Bash(python scripts/startup_check.py)",
+      "Bash(python scripts/startup_check.py *)",
+      "Bash(python3 scripts/startup_check.py)",
+      "Bash(python3 scripts/startup_check.py *)",
+      "PowerShell(python scripts/startup_check.py)",
+      "PowerShell(python scripts/startup_check.py *)",
+      "PowerShell(python3 scripts/startup_check.py)",
+      "PowerShell(python3 scripts/startup_check.py *)"
+    ],
+    "deny": [
+      "Read(/.env)",
+      "Read(/.mcp.json)",
+      "Read(/local/secrets/**)",
+      "Read(/local/keys/**)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sleep 0 `\n#`; for p in python python3 py; do \"$p\" \"${CLAUDE_PROJECT_DIR}/hooks/session_start.py\" 2>/dev/null && exit 0; done; echo \"Network Agent: Python 3.12 or newer isn't installed on this computer yet, so there is no startup table. Suggest typing /setup, which helps with that.\"; exit 0\nforeach ($p in 'python', 'python3', 'py') { try { & $p \"$env:CLAUDE_PROJECT_DIR/hooks/session_start.py\" 2>$null; if ($LASTEXITCODE -eq 0) { exit 0 } } catch { } }; Write-Output \"Network Agent: Python 3.12 or newer isn't installed on this computer yet, so there is no startup table. Suggest typing /setup, which helps with that.\"; exit 0",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sleep 0 `\n#`; for p in python python3 py; do \"$p\" \"${CLAUDE_PROJECT_DIR}/hooks/pre_mutation_gate.py\" 2>/dev/null && exit 0; done; exit 0\nforeach ($p in 'python', 'python3', 'py') { try { & $p \"$env:CLAUDE_PROJECT_DIR/hooks/pre_mutation_gate.py\" 2>$null; if ($LASTEXITCODE -eq 0) { exit 0 } } catch { } }; exit 0",
+            "timeout": 15,
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sleep 0 `\n#`; for p in python python3 py; do \"$p\" \"${CLAUDE_PROJECT_DIR}/hooks/ssh_log.py\" 2>/dev/null && exit 0; done; exit 0\nforeach ($p in 'python', 'python3', 'py') { try { & $p \"$env:CLAUDE_PROJECT_DIR/hooks/ssh_log.py\" 2>$null; if ($LASTEXITCODE -eq 0) { exit 0 } } catch { } }; exit 0",
+            "timeout": 15,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sleep 0 `\n#`; for p in python python3 py; do \"$p\" \"${CLAUDE_PROJECT_DIR}/hooks/post_mutation_audit.py\" 2>/dev/null && exit 0; done; exit 0\nforeach ($p in 'python', 'python3', 'py') { try { & $p \"$env:CLAUDE_PROJECT_DIR/hooks/post_mutation_audit.py\" 2>$null; if ($LASTEXITCODE -eq 0) { exit 0 } } catch { } }; exit 0",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sleep 0 `\n#`; for p in python python3 py; do \"$p\" \"${CLAUDE_PROJECT_DIR}/hooks/stop_check.py\" 2>/dev/null && exit 0; done; exit 0\nforeach ($p in 'python', 'python3', 'py') { try { & $p \"$env:CLAUDE_PROJECT_DIR/hooks/stop_check.py\" 2>$null; if ($LASTEXITCODE -eq 0) { exit 0 } } catch { } }; exit 0",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

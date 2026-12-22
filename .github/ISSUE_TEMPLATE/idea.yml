@@ -1,0 +1,32 @@
+name: An idea
+description: Suggest a connector, a feature or a better explanation
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Leave out passwords, keys, addresses and anything else that describes your own network.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the situation, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you have in mind?
+      description: Optional. How could it work?
+  - type: input
+    id: device
+    attributes:
+      label: Is it about a device?
+      description: Maker and model, and a link to its API documentation if you know of one.
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: One last look
+      options:
+        - label: I took out everything that belongs to my own network.
+          required: true

@@ -1,0 +1,94 @@
+{
+  "name": "unifi-talk",
+  "title": "UniFi Talk (phones)",
+  "kind": "custom",
+  "devices": [
+    {
+      "vendor": "Ubiquiti",
+      "model": "UDM*, UDR*, UCG*, UDW, UX*, EFG, UCK*, UNVR*, CloudKey*",
+      "ports": [
+        443
+      ],
+      "signature": "UniFi OS console with the Talk application"
+    },
+    {
+      "vendor": "Ubiquiti",
+      "model": "UTP*, UVP*, Talk*",
+      "ports": [],
+      "signature": "Ubiquiti MAC address; a UniFi phone, managed through the console"
+    }
+  ],
+  "config": [
+    {
+      "key": "UNIFI_TALK_HOST",
+      "question": "Address of the UniFi console that runs UniFi Talk, for example 192.0.2.1",
+      "secret": false
+    },
+    {
+      "key": "UNIFI_TALK_USERNAME",
+      "question": "User name (a local account made for the agent, not your ui.com sign-in)",
+      "secret": false
+    },
+    {
+      "key": "UNIFI_TALK_PASSWORD",
+      "question": "Password of that account",
+      "secret": true
+    },
+    {
+      "key": "UNIFI_TALK_PORT",
+      "question": "HTTPS port of the console",
+      "secret": false,
+      "default": "443"
+    },
+    {
+      "key": "UNIFI_TALK_VERIFY_SSL",
+      "question": "Check the console's certificate? true or false (false suits its self-signed one)",
+      "secret": false,
+      "default": "false"
+    }
+  ],
+  "requires": {
+    "python": ">=3.12",
+    "packages": [
+      "mcp==1.30.0",
+      "httpx==0.29.0"
+    ]
+  },
+  "start": {
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": [
+      "UNIFI_TALK_HOST",
+      "UNIFI_TALK_USERNAME",
+      "UNIFI_TALK_PASSWORD",
+      "UNIFI_TALK_PORT",
+      "UNIFI_TALK_VERIFY_SSL",
+      "UNIFI_TALK_PERMISSION_MODE",
+      "UNIFI_TALK_ALLOW_DANGEROUS",
+      "HOME_AGENT_HMAC_KEY"
+    ]
+  },
+  "probe": {
+    "host_key": "UNIFI_TALK_HOST",
+    "port": 443
+  },
+  "selftest": "python selftest.py",
+  "lockout": true,
+  "switches": [
+    {
+      "key": "UNIFI_TALK_PERMISSION_MODE",
+      "off": "read_only",
+      "on": "confirm"
+    },
+    {
+      "key": "UNIFI_TALK_ALLOW_DANGEROUS",
+      "off": "false",
+      "on": "true"
+    }
+  ],
+  "safety_tier": "critical",
+  "core": false,
+  "notes": "Talk has no official API: the endpoints were read from version 5.2.5, so check talk_info when something fails after an update. Critical: a wrong SIP gateway stops every call, a wrong emergency address sends help to the wrong place, talk_send_sms writes to a real person, and wiping Talk or releasing a number can't be undone. For a call that fails, ask the phone company's side first. An 'answered' call record doesn't prove that people heard each other."
+}
