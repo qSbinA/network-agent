@@ -15,7 +15,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/screen-home-dark.png">
-  <img src="docs/images/screen-home-light.png" alt="The control screen: a green, yellow or red light for every way into the network, quick buttons and four ways to work. The devices are made up." width="760">
+  <img src="docs/images/screen-home-light.png" alt="The control screen: a green, yellow or red light for every way into the network, quick buttons and four ways to work. The devices are made up." width="640">
 </picture>
 
 </div>
