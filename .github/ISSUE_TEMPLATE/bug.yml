@@ -21,11 +21,13 @@ body:
       options:
         - First run (/setup)
         - Finding devices (/first-scan)
+        - Finding options (/maps)
         - Getting into devices (/reach)
         - Improving the network (/optimize)
         - A connector
         - The startup table
         - The control screen (/control)
+        - Updating
         - Something else
     validations:
       required: true

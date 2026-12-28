@@ -1,0 +1,3 @@
+# Pictures and PDFs stay byte for byte, whatever a computer does with line endings.
+*.png binary
+*.pdf binary

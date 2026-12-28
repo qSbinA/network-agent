@@ -1,5 +1,7 @@
 # The operating prompts
 
+[Front page](../README.md) · [All documents](../docs/README.md)
+
 Five prompts take a network that nobody has described and leave it mapped, reachable and tuned.
 Each says what to achieve, what complete looks like and where the limits are. The method is yours.
 This file holds what they share, so read it before any of them.

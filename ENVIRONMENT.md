@@ -1,5 +1,7 @@
 # Every way to reach the network
 
+[Front page](README.md) · [All documents](docs/README.md)
+
 This file explains each **kind** of path: what it is good for, how to use it and how to
 enable it. Which ones exist here, and whether they answer right now, is in the startup table:
 
@@ -13,7 +15,7 @@ and with `--deep` alike. `--deep` starts none whose last sign-in failed: one tha
 the connector itself gave none; it isn't started again by itself, so look at the reason first.
 
 `--login` leaves out every connector whose `connector.json` says `lockout: true`, and all that
-ship say so. Test one at a time instead: `python setup/connectors.py test <name>` signs in once.
+ship say so, except `vpn`. Test one at a time instead: `python setup/connectors.py test <name>` signs in once.
 When you run it yourself, ask the user first and add `--yes`. The table then says "answers, sign-in
 passed on <date>" (or "failed on") until the connector is configured again or archived; an edit
 of the files by hand doesn't clear it. "Works" is only for what was proved just now.

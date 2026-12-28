@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="t">How Network Agent works</title>
+  <desc id="d">You ask in your own words. Claude, in Claude Code with the Network Agent folder open, reaches your devices through a connector, SSH or the browser, and writes down every change.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0E8F87"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="428" rx="18" fill="#FFFFFF" stroke="#D7DDE4" stroke-width="2"/>
+
+  <!-- you -->
+  <rect x="28" y="140" width="170" height="130" rx="14" fill="#F4F6F8" stroke="#C3CCD5"/>
+  <circle cx="113" cy="172" r="13" fill="#0B2A3C"/>
+  <path d="M89 212 q24 -36 48 0 z" fill="#0B2A3C"/>
+  <text x="113" y="238" text-anchor="middle" font-size="19" font-weight="700" fill="#0B2A3C">You</text>
+  <text x="113" y="259" text-anchor="middle" font-size="13" fill="#56636F">ask in your own words</text>
+
+  <line x1="202" y1="205" x2="262" y2="205" stroke="#0E8F87" stroke-width="3" marker-end="url(#a)" marker-start="url(#a)"/>
+
+  <!-- the agent -->
+  <rect x="268" y="96" width="230" height="218" rx="16" fill="#0B2A3C"/>
+  <text x="383" y="134" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Claude Code</text>
+  <text x="383" y="157" text-anchor="middle" font-size="14" fill="#CFE8E2">on your computer, with the</text>
+  <text x="383" y="176" text-anchor="middle" font-size="14" fill="#CFE8E2">Network Agent folder open</text>
+  <g font-size="14" fill="#7FE0C8">
+    <text x="300" y="216">&#10003; finds your devices</text>
+    <text x="300" y="241">&#10003; explains and fixes</text>
+    <text x="300" y="266">&#10003; writes down each change</text>
+    <text x="300" y="291">&#10003; keeps a map in the folder</text>
+  </g>
+
+  <!-- ways in -->
+  <g stroke="#0E8F87" stroke-width="3" fill="none">
+    <path d="M498 205 C530 205 522 112 556 112" marker-end="url(#a)"/>
+    <path d="M498 205 L556 205" marker-end="url(#a)"/>
+    <path d="M498 205 C530 205 522 298 556 298" marker-end="url(#a)"/>
+  </g>
+  <g fill="#E8F5F2" stroke="#0E8F87">
+    <rect x="562" y="80" width="160" height="66" rx="12"/>
+    <rect x="562" y="172" width="160" height="66" rx="12"/>
+    <rect x="562" y="264" width="160" height="66" rx="12"/>
+  </g>
+  <g text-anchor="middle" fill="#0B2A3C" font-size="17" font-weight="700">
+    <text x="642" y="109">Connector</text>
+    <text x="642" y="201">SSH</text>
+    <text x="642" y="293">Your browser</text>
+  </g>
+  <g text-anchor="middle" fill="#56636F" font-size="12.5">
+    <text x="642" y="129">made for one device</text>
+    <text x="642" y="221">a command line</text>
+    <text x="642" y="313">for web-only settings</text>
+  </g>
+  <text x="642" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#0E8F87">WAYS IN</text>
+
+  <g stroke="#0E8F87" stroke-width="3" fill="none">
+    <path d="M722 112 C750 112 742 205 776 205"/>
+    <path d="M722 205 L776 205" marker-end="url(#a)"/>
+    <path d="M722 298 C750 298 742 205 776 205"/>
+  </g>
+
+  <!-- devices -->
+  <rect x="782" y="80" width="150" height="250" rx="14" fill="#F4F6F8" stroke="#C3CCD5"/>
+  <text x="857" y="110" text-anchor="middle" font-size="17" font-weight="700" fill="#0B2A3C">Your devices</text>
+  <g text-anchor="middle" font-size="14" fill="#33424F">
+    <text x="857" y="142">UniFi console</text>
+    <text x="857" y="167">switches and Wi-Fi</text>
+    <text x="857" y="192">cameras</text>
+    <text x="857" y="217">doors</text>
+    <text x="857" y="242">phones</text>
+    <text x="857" y="267">modem</text>
+    <text x="857" y="292">servers and more</text>
+  </g>
+
+  <text x="480" y="372" text-anchor="middle" font-size="15" fill="#0B2A3C" font-weight="700">You decide once, in setup, whether it may change things.</text>
+  <text x="480" y="398" text-anchor="middle" font-size="13.5" fill="#56636F">What it reads becomes part of the conversation, which is sent to Claude on Anthropic's servers.</text>
+</svg>
