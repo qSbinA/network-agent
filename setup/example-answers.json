@@ -18,6 +18,13 @@
       "HIKVISION_USE_HTTPS": "false",
       "HIKVISION_VERIFY_SSL": "false"
     },
+    "home-assistant": {
+      "HOMEASSISTANT_HOST": "192.0.2.10",
+      "HOMEASSISTANT_TOKEN": "made-up-home-assistant-password",
+      "HOMEASSISTANT_PORT": "8123",
+      "HOMEASSISTANT_USE_HTTPS": "no",
+      "HOMEASSISTANT_VERIFY_SSL": "yes"
+    },
     "home-server": {
       "HOME_SERVER_HOST": "192.0.2.50",
       "HOME_SERVER_USERNAME": "network-agent",
@@ -38,6 +45,12 @@
       "MODEM_PASSWORD": "made-up-huawei-ont-password",
       "MODEM_PORT": "80"
     },
+    "mac": {
+      "MAC_HOST": "192.0.2.10",
+      "MAC_USERNAME": "network-agent",
+      "MAC_PASSWORD": "made-up-mac-password",
+      "MAC_PORT": "22"
+    },
     "unifi-access": {
       "UNIFI_ACCESS_HOST": "192.0.2.10",
       "UNIFI_ACCESS_USERNAME": "network-agent",
@@ -45,6 +58,17 @@
       "UNIFI_ACCESS_PORT": "443",
       "UNIFI_ACCESS_VERIFY_SSL": "false"
     },
+    "unifi-cloud": {
+      "UNIFI_CLOUD_API_KEY": "made-up-unifi-cloud-password"
+    },
+    "unifi-console": {
+      "UNIFI_CONSOLE_HOST": "192.0.2.10",
+      "UNIFI_CONSOLE_USERNAME": "network-agent",
+      "UNIFI_CONSOLE_PASSWORD": "made-up-unifi-console-password",
+      "UNIFI_CONSOLE_PORT": "443",
+      "UNIFI_CONSOLE_VERIFY_SSL": "false"
+    },
+    "unifi-options": {},
     "unifi-protect": {
       "UNIFI_PROTECT_HOST": "192.0.2.10",
       "UNIFI_PROTECT_USERNAME": "network-agent",
@@ -58,7 +82,8 @@
       "UNIFI_TALK_PASSWORD": "made-up-unifi-talk-password",
       "UNIFI_TALK_PORT": "443",
       "UNIFI_TALK_VERIFY_SSL": "false"
-    }
+    },
+    "vpn": {}
   },
   "devices": {
     "example-server": {

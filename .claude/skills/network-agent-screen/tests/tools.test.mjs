@@ -81,20 +81,27 @@ test('a whole first run, from an empty folder to the one offer of Optimize', asy
   const session = (tool) => screen(PUBLIC, tool, { cwd })
   let s = await session(async () => { await put({ done: ['setup'], next: '/first-scan' }); return SAID.setupDone })
   await act(s, 'setup-run')
-  assert.deepEqual(await steps(s), ['done', 'next', 'waiting', 'waiting', 'waiting'])
+  assert.deepEqual(await steps(s), ['done', 'next', 'waiting', 'waiting', 'waiting', 'waiting'])
   assert.ok(await s.find('answer-new-session'))
   await assert.rejects(s.find('setup-next')) // a new session can't be started from here
 
   s = await session()
-  assert.deepEqual(await steps(s), ['done', 'done', 'next', 'waiting', 'waiting'])
+  assert.deepEqual(await steps(s), ['done', 'done', 'next', 'waiting', 'waiting', 'waiting'])
   await s.press('setup-next')
   assert.match(s.seen.prompts[0].text, /first-scan\.md/)
-  await put({ done: ['setup', 'first-scan'], next: '/reach' })
+  await put({ done: ['setup', 'first-scan'], next: '/maps' })
   await s.press('setup-refresh')
-  assert.deepEqual(await steps(s), ['done', 'done', 'done', 'next', 'waiting'])
+  assert.deepEqual(await steps(s), ['done', 'done', 'done', 'next', 'waiting', 'waiting'])
 
   s = await session()
-  assert.deepEqual(await steps(s), ['done', 'done', 'done', 'done', 'next'])
+  assert.deepEqual(await steps(s), ['done', 'done', 'done', 'done', 'next', 'waiting'])
+  await s.press('setup-next')
+  assert.match(s.seen.prompts[0].text, /maps\.md/)
+  await put({ done: ['setup', 'first-scan', 'maps'], next: '/reach' })
+  await s.press('setup-refresh')
+  assert.deepEqual(await steps(s), ['done', 'done', 'done', 'done', 'done', 'next'])
+
+  s = await session()
   await s.press('setup-next')
   assert.match(s.seen.prompts[0].text, /reach\.md/)
   await put({ done: ['setup', 'first-scan', 'reach'], next: '' })
@@ -956,4 +963,18 @@ test('a sign-in test\'s answer starts with its first line', async () => {
   let first
   walk(await s.find('answer'), (node) => { if (node.type === 'Text' && /Signing in once/.test(textOf(node))) first ??= textOf(node) })
   assert.match(first, /^Signing in once/)
+})
+
+test('the switch for automatic updates runs the updater, and the screen says how it stands', async () => {
+  const cwd = await make({ ...fresh(PUBLIC), 'scripts/update.py': '# updater' })
+  const s = await screen(PUBLIC, async () => {
+    await mkdir(join(cwd, 'local'), { recursive: true })
+    await writeFile(join(cwd, 'local/update.json'), JSON.stringify({ off: true }))
+    return { code: 0, text: 'Automatic updates are off.' }
+  }, { cwd })
+  await s.press('tab-setup')
+  assert.ok(await s.find('updates-on'))
+  await s.press('updates-switch-off')
+  assert.ok(await s.find('updates-off'))
+  assert.ok(await s.find('updates-switch-on'))
 })

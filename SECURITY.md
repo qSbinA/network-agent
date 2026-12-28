@@ -45,11 +45,21 @@ With a yes in setup, starting a session and typing in it is the permission. The 
 
 To switch changes off, run `python setup/setup.py --changes off`. From the next session on, the connectors refuse to change anything. The agent's key is neither put on a device nor taken off one from that moment on. For SSH commands and the browser it is different: the agent is told to only look, and Claude Code normally asks you before it runs an SSH command, but nothing in this project stops a change there. If you want to be sure, give the agent's account on the console a role that can only view, and take the SSH links away as described below.
 
+## Updates: new code arrives by itself
+
+From 1.1.2 on, this folder installs new releases by itself. That is code that runs on your computer with your rights, without you reading it first.
+
+- **From where:** the published releases of `github.com/qSbinA/network-agent`, over HTTPS to GitHub's own hosts, redirects included. Never the main branch, a draft, a prerelease or an older version. The address is fixed in `scripts/update.py`; no setting changes it.
+- **What proves it:** every release is signed with the maintainer's key and has a SHA-256. The updater holds the public half and refuses anything unsigned or altered, and any archive with a path outside the folder, a link or an absurd size.
+- **What that doesn't protect against:** someone who holds the signing key or controls what the maintainer signs. The one-time `upgrade.py` for v1 and v1.1 is protected by HTTPS only, like a ZIP you download yourself.
+- **Packages:** when a new version needs other packages for a connector you switched on, they are downloaded from the public package index without asking again.
+- **How to stop it:** `python scripts/update.py --off`, or the switch on the control screen. A folder with `.git` is never changed, only told. To read a release before you install it, switch updates off and get it from GitHub yourself.
+
 ## The control screen
 
 `/control` opens a screen with lights and buttons. It is a mod: code in `.claude/skills/network-agent-screen/` that runs inside Claude Code with your rights, as the hooks do, and only after you said that you trust this folder.
 
-- **What a press does.** It either sends a request to Claude, which counts as your own words, or it runs one of this folder's own tools: `setup/setup.py`, `setup/reach.py`, `setup/connectors.py`, `scripts/startup_check.py`, or `connectors/common/launch.py` to take a lock off. It reaches no device by itself; those tools do. Buttons that install software, sign in to a device that wrong passwords can lock, or switch changes on say so, and the press is then your yes: the tool doesn't ask again.
+- **What a press does.** It either sends a request to Claude, which counts as your own words, or it runs one of this folder's own tools: `setup/setup.py`, `setup/reach.py`, `setup/connectors.py`, `scripts/startup_check.py`, `scripts/update.py`, or `connectors/common/launch.py` to take a lock off. It reaches no device by itself; those tools do. Buttons that install software, sign in to a device that wrong passwords can lock, or switch changes on say so, and the press is then your yes: the tool doesn't ask again.
 - **Run check** can also send a helper agent that only reads. Beside the button is a switch for that.
 - **What it changes in Claude Code.** The screen itself changes no setting and no permission. Setup, switching a connector on or off and the switch for changes do, as they also do from a terminal: they write into `.claude/settings.local.json` which tools run without a question.
 - **What it stores.** The last lights, with the addresses in that table, and your choices on the screen, in `.claude/plugins/store/` in your home folder. In this folder it writes one note into `local/first-run.json`: that `/optimize` was offered. What you type to add a device goes to the tool, and the screen doesn't keep it.

@@ -4,11 +4,11 @@
 
 **It finds every device on your network, builds its own way into each one, and looks after them with you.**
 
-![Version: v1.1 public](https://img.shields.io/badge/version-v1.1_public-blue)
+![Version: v1.1.2 public](https://img.shields.io/badge/version-v1.1.2_public-blue)
 [![License: MIT with the Commons Clause](https://img.shields.io/badge/license-MIT_%2B_Commons_Clause-green)](LICENSE)
 ![Platforms: Windows, macOS, Linux](https://img.shields.io/badge/platforms-Windows_%7C_macOS_%7C_Linux-lightgrey)
 
-### [Download Network Agent (ZIP)](https://github.com/qSbinA/network-agent/archive/refs/tags/v1.1-public.zip)
+### [Download Network Agent (ZIP)](https://github.com/qSbinA/network-agent/archive/refs/tags/v1.1.2-public.zip)
 
 </div>
 
@@ -30,6 +30,8 @@ The full list is under [Requirements](#requirements).
 
 During setup you answer one question: may the agent make changes? If you say yes, then starting a session and typing in it is the permission, and the agent changes your network without asking you each time. **Nothing blocks a wrong move.** The agent is told to think ahead, save a copy of the settings first where it can (a snapshot) and check each change, but it can still make a mistake, and a mistake can take your internet down. Every change it makes through a connector or over SSH is logged in `local/logs/` (`mutations.jsonl`, and `reach.jsonl` for SSH), and the agent writes what was there before, what is there now and how to undo it in `network/changelog/`. To switch changes off, run `python setup/setup.py --changes off` in a terminal in this folder. From then on the agent puts its key on no device and takes none off. From the next session on, the connectors refuse to change anything, and the agent is told to only look and explain ([SECURITY.md](SECURITY.md#what-the-agent-can-change) says what that covers). Until you answer the question, changes are off.
 
+Network Agent also updates itself. New releases of this project, with the packages your connectors need, are downloaded and installed by themselves at the start of a session. To stop that, run `python scripts/update.py --off` or use the switch on the control screen ([how it works](#updates)).
+
 Claude Code has permission prompts of its own, and they are separate from this. You may still see one for something this project doesn't set up for you, such as opening a website.
 
 ## Get started
@@ -37,7 +39,7 @@ Claude Code has permission prompts of its own, and they are separate from this. 
 You can stop after any step, and the next session tells you where you were. Some steps use a terminal, the window where you type commands: PowerShell on Windows, Terminal on macOS and Linux. When you have to type something there, the agent gives you the exact line.
 
 1. **Install Claude Code**, if you don't have it: [how to install it](https://code.claude.com/docs/en/setup). The desktop app works too. Sign in with your Claude account.
-2. **[Download the ZIP](https://github.com/qSbinA/network-agent/archive/refs/tags/v1.1-public.zip) and unpack it** in a place where it can stay. Setup builds things inside the folder that stop working when you move it.
+2. **[Download the ZIP](https://github.com/qSbinA/network-agent/archive/refs/tags/v1.1.2-public.zip) and unpack it** in a place where it can stay. Setup builds things inside the folder that stop working when you move it.
 3. **Open the folder in Claude Code.** In the desktop app, go to its Code tab and choose the folder that has `README.md` directly in it. After unpacking on Windows, that is often a folder inside another one of the same name. In a terminal, go into the folder and type `claude`. Claude Code asks whether you trust the folder, because it holds small programs that run by themselves: the ones in [`hooks/`](hooks/), and the [control screen](#the-control-screen) in [`.claude/skills/network-agent-screen/`](.claude/skills/network-agent-screen/). Read them first if you want to. Without your yes, neither works.
 4. **Type `/setup`.** The agent checks what is missing, such as Python, and helps you install it. Then it gives you a line to run in your own terminal, in this folder: `python setup/setup.py`. That program:
    - walks you through **making a local account for the agent on your console**, the first step only you can do. It has to be a local admin account without two-step sign-in, because your ui.com account doesn't work here. [SETUP.md](SETUP.md) shows how;
@@ -46,8 +48,9 @@ You can stop after any step, and the next session tells you where you were. Some
 5. **Start a new session**: close Claude Code and open the same folder again. Claude Code asks whether it may use the new connector. Say yes.
 6. **Type `/first-scan`.** The agent looks at the whole network and writes a map of it into `network/`. It changes nothing on the network. At the end it switches on the connectors that fit your devices, and gives you a line to run for each password it still needs.
 7. **Start a new session again**, and approve the new connectors.
-8. **Type `/reach`.** The agent makes its own way into each device, one at a time, and tells you when it needs your hands, for example to switch something on. Every device ends up as reachable, waiting for you, or without a way in. While changes are off, it puts no key on a device; the devices then wait until you switch changes on.
-9. **Decide about `/optimize`.** The agent offers it once. It lists what could be better, and asks which of those changes to make: all, some or none.
+8. **Type `/maps`.** The agent notes, for each connector, where every option of your device is: menu, steps and what it needs. It builds this from your own devices and keeps it in `local/maps/`. A device that no connector fits is offered one through `/new-connector`.
+9. **Type `/reach`.** The agent makes its own way into each device, one at a time, and tells you when it needs your hands, for example to switch something on. Every device ends up as reachable, waiting for you, or without a way in. While changes are off, it puts no key on a device; the devices then wait until you switch changes on.
+10. **Decide about `/optimize`.** The agent offers it once. It lists what could be better, and asks which of those changes to make: all, some or none.
 
 If your computer doesn't know `python`, use `python3` in every line on this page.
 
@@ -78,7 +81,7 @@ It does nothing while you don't use it. [SECURITY.md](SECURITY.md#the-control-sc
 
 Every session begins with a table of the ways into your network. This one is made up:
 
-> Network Agent v1.1 public - STARTUP CHECK (quick, 2.3s, read-only)<br>
+> Network Agent v1.1.2 public - STARTUP CHECK (quick, 2.3s, read-only)<br>
 > Changes: on (the agent may change your network)
 
 | path | status | details |
@@ -90,7 +93,7 @@ Every session begins with a table of the ways into your network. This one is mad
 | Console SSH | not enabled | port 22: refused; SSH is off until you switch it on (ENVIRONMENT.md) |
 | SSH links | answers, sign-in not tested | 3 of 4 answer; needs you: garage-switch |
 | Browser (Claude in Chrome) | answers, sign-in not tested | the extension is there; confirm with list_connected_browsers |
-| UniFi cloud (Site Manager API) | not enabled | no UNIFI_API_KEY in .env (optional, for when you're away) |
+| UniFi cloud (Site Manager API) | not enabled | optional, for when you're away: python setup/connectors.py activate unifi-cloud |
 | Remote VPN (WireGuard) | not available here | optional, for when you're away |
 
 "Answers" is the normal state of a path that is set up: the device is there, and this quick check doesn't sign in, because some devices lock after a few wrong passwords. For a connector it adds the day of its last sign-in test, `python setup/connectors.py test <name>`. "Works" is only for what was proved just now.
@@ -110,7 +113,7 @@ The agent reaches a device in one of these ways and picks the best one for the j
 
 ## Connectors
 
-All eight are in the folder, switched off. Setup switches on the first one, and `/first-scan` adds those that fit your devices. Each name links to what the connector reads, what it can change and what is risky.
+All fourteen are in the folder, switched off. Setup switches on the first one, and `/first-scan` adds those that fit your devices. Each name links to what the connector reads, what it can change and what is risky.
 
 | Connector | Devices it serves |
 |---|---|
@@ -122,6 +125,12 @@ All eight are in the folder, switched off. Setup switches on the first one, and 
 | [`ht813`](connectors/archive/ht813/README.md) | The Grandstream HT813, a box that connects a normal phone and a phone line to internet calling |
 | [`huawei-ont`](connectors/archive/huawei-ont/README.md) | Huawei fibre modems, written for the HG8240N |
 | [`home-server`](connectors/archive/home-server/README.md) | A Linux server at home: mini PC, Raspberry Pi, NVIDIA Jetson, NAS |
+| [`unifi-console`](connectors/archive/unifi-console/README.md) | The UniFi console's own settings: name, backups, updates, notifications |
+| [`unifi-cloud`](connectors/archive/unifi-cloud/README.md) | Your consoles as the UniFi cloud sees them, also when you're away. Reads only |
+| [`unifi-options`](connectors/archive/unifi-options/README.md) | The maps of where each option is, for the three UniFi recipes. It goes on with them |
+| [`home-assistant`](connectors/archive/home-assistant/README.md) | A Home Assistant smart home |
+| [`mac`](connectors/archive/mac/README.md) | A Mac you reach over SSH, such as a Mac mini server |
+| [`vpn`](connectors/archive/vpn/README.md) | Whether this computer is on a VPN. Reads only |
 
 Is your device not here? `/new-connector` helps you find or build a connector for it.
 
@@ -134,6 +143,7 @@ You can always just say what you want; [RECIPES.md](RECIPES.md) has examples. Th
 | `/control` | Opens the [control screen](#the-control-screen) |
 | `/setup` | The first run |
 | `/first-scan` | Finds and maps everything on the network, and switches on the connectors that fit |
+| `/maps` | Builds the maps of where each option of your devices is |
 | `/reach` | Gives the agent its own way into each device |
 | `/optimize` | Finds what could be better and asks once which changes to make |
 | `/new-connector` | Finds or builds a connector for a device that has none |
@@ -156,11 +166,12 @@ The agent calls its helpers when a job needs them. You don't have to.
 | `network-builder` (helper agent) | Prepares a change and shows what it would do |
 | `verifier` (helper agent) | Attacks a conclusion before a risky change is built on it |
 
-Four of the commands follow a prompt, a text you can read and change:
+Five of the commands follow a prompt, a text you can read and change:
 
 | Prompt | Used by |
 |---|---|
 | [`prompts/first-scan.md`](prompts/first-scan.md) | `/first-scan` |
+| [`prompts/maps.md`](prompts/maps.md) | `/maps` |
 | [`prompts/reach.md`](prompts/reach.md) | `/reach` |
 | [`prompts/optimize.md`](prompts/optimize.md) | `/optimize` |
 | [`prompts/new-connector.md`](prompts/new-connector.md) | `/new-connector` |
@@ -170,9 +181,10 @@ These tools run in a terminal, in this folder. Mostly the agent runs them, or gi
 | Tool | What it does |
 |---|---|
 | `python setup/setup.py` | The first run. With `--changes on` or `--changes off` it switches changes on or off |
-| `python setup/connectors.py` | `list`, `activate`, `archive`, `configure` or `test` a connector |
+| `python setup/connectors.py` | `list`, `activate`, `archive`, `configure`, `test` or `renew` connectors |
 | `python setup/reach.py` | `list`, `add`, `test`, `run`, `skip` or `remove` the agent's own links to devices |
 | `python scripts/startup_check.py` | The startup table |
+| `python scripts/update.py` | Looks for a new release and installs it now. `--off`, `--on`, `--status`, `--undo` |
 | `python connectors/validate.py` | Checks that every connector is complete (for people who build one) |
 | `python connectors/smoketest.py` | Starts a connector with made-up settings, without a device (for people who build one) |
 
@@ -191,6 +203,8 @@ These tools run in a terminal, in this folder. Mostly the agent runs them, or gi
 ## Known limitations
 
 - **Tested on one Windows 11 PC.** The setup tools and the automatic checks in [`checks.yml`](.github/workflows/checks.yml) were also tried on Linux, without a real device. On a Mac nobody has used it yet; only those checks are made to run there.
+- **Updating by itself is new and has only run against a stand-in for GitHub.** Not yet seen: the real GitHub, a Mac, the background download and the check for other open sessions inside Claude Code, and rebuilding a connector's packages while Claude Code is using them (`python scripts/update.py --renew`, with Claude Code closed, does it by hand).
+- **The option maps and six connectors have only met stand-ins.** `unifi-console`, `unifi-cloud`, `unifi-options`, `home-assistant`, `mac` and `vpn` have not been used on a real device from this folder, and no map has been built from one. So the reading of console and device web pages, the menu paths, the field names and the steps after which an option appears are unconfirmed; `mac` has never run against macOS, and `vpn` reads macOS and Linux unconfirmed. When a map doesn't know an option it says so and says where to look next.
 - **The control screen is new.** Automatic tests press every button, with made-up answers in place of real devices. Nobody has worked with it on a real network yet.
 - **The connectors have hardly been used on real devices yet.** On one real network, seven of the eight signed in and read, with changes off. `huawei-ont` was only tried with made-up settings, and no connector has made a change on a real device. What the UniFi ones can't show is in [RECIPES.md](RECIPES.md#what-the-unifi-connectors-cant-show). If something is off with your device, please [tell us](https://github.com/qSbinA/network-agent/issues).
 - **Three connectors have no official way in to use**: `unifi-talk`, `ht813` and `huawei-ont` work through what the device's own web page uses. A firmware update, or another model, can break them.
@@ -202,15 +216,34 @@ These tools run in a terminal, in this folder. Mostly the agent runs them, or gi
 - **If your internet is down, so is the agent**, because Claude runs online.
 - **The agent can be wrong**, as any AI can. Read what it says before you rely on it.
 
-## Update it
+## Updates
 
-Your settings, passwords, map and logs are not part of the download, so an update leaves them alone. This is also the way from v1 public to v1.1 public.
+From 1.1.2 on, Network Agent updates itself. You do nothing.
 
-1. Close Claude Code and download the newest ZIP from the [project page](https://github.com/qSbinA/network-agent).
-2. Copy everything in the unpacked folder over your own folder, and let it replace the files with the same name. If you changed one of the project's files yourself, save a copy first. On a Mac, don't drag the folders over in the Finder: "Replace" there swaps a whole folder and drops what is only in yours, such as a connector you switched on. Run `cp -R "<unpacked folder>/." "<your folder>/"` in Terminal instead, which merges them.
-3. A connector you switched on is a copy, and it stays at the old version. To renew one, run `python setup/connectors.py activate <name>`. It keeps your settings and passwords. From v1 public, do this for each one that `python setup/connectors.py list` shows as on: several were repaired.
-4. From v1 public, also run `python setup/setup.py` in your own terminal. It builds the library for SSH again, for a newer Python, and asks before it downloads anything. What you have set stays.
-5. Start a new session. If Claude Code asks again whether you trust the folder, say yes. Then type `/doctor`, or `/control` for the new screen.
+- **From where:** the published releases of this repository, over HTTPS to GitHub, and nowhere else. No setting changes that. Each release has a SHA-256 checksum and a signature, and one that doesn't match is refused.
+- **When:** at most once a day it looks, in the background. A newer release is installed at the next new session, and not while another session is open in the folder. That session says in one line what is new.
+- **What it touches:** the project's own files and the copies of the connectors you switched on. Your settings, passwords, map, logs and the connectors in `connectors/mine/` stay as they are. A project file that you had changed is saved in `local/saved/` first. It never switches changes on.
+- **If something is wrong:** a release that fails its checks on your computer is put back and skipped. `python scripts/update.py --undo` goes back by hand.
+- **To stop it:** `python scripts/update.py --off`, or the switch on the control screen's Setup tab. `--on` starts it again.
+- A folder that is a git checkout, or a computer that can't check signatures, is only told that a release is out.
+
+### From v1 or v1.1 public
+
+Those have no updater, so take this one step, once. It needs Python 3.12 or newer. Close Claude Code, open a terminal in your Network Agent folder, and run one line.
+
+Windows (PowerShell):
+
+```powershell
+curl.exe -fsSL --create-dirs -o local/upgrade.py https://github.com/qSbinA/network-agent/releases/download/v1.1.2-public/upgrade.py; if ($?) { python local/upgrade.py }
+```
+
+macOS and Linux:
+
+```bash
+curl -fsSL --create-dirs -o local/upgrade.py https://github.com/qSbinA/network-agent/releases/download/v1.1.2-public/upgrade.py && python3 local/upgrade.py
+```
+
+It keeps your settings, passwords, map, logs and connectors, renews the connectors you switched on, and saves any project file you changed. Then start a new session; if Claude Code asks again whether you trust the folder, say yes, and type `/maps`.
 
 ## Remove it
 

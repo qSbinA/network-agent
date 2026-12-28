@@ -2,6 +2,7 @@
   "name": "unifi-access",
   "title": "UniFi Access (doors, readers, visitors)",
   "kind": "upstream",
+  "companion": "unifi-options",
   "devices": [
     {
       "vendor": "Ubiquiti",

@@ -26,6 +26,7 @@ from mcp.server.fastmcp import FastMCP
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
 import home_mcp_common as hmc  # noqa: E402
+import option_map  # noqa: E402
 
 HOST = os.environ.get("HIKVISION_HOST", "").strip()
 PORT = os.environ.get("HIKVISION_PORT", "80").strip()
@@ -42,6 +43,7 @@ SCHEME = "https" if USE_HTTPS else "http"
 BASE = f"{SCHEME}://{HOST}:{PORT}"
 
 INSTRUCTIONS = """Hikvision recorder (NVR) and its cameras, over ISAPI.
+Not sure where a setting is: find_option first. refresh_map reads the recorder again.
 Read tools: device_info, list_cameras, snapshot, storage_status, recent_events (live alert stream), search_events (the recorder's log: "what happened last night"), stream_url, isapi_get (any other ISAPI resource), nvr_search_devices, nvr_camera_probe.
 Tools that change something: ptz_move, ptz_goto_preset, nvr_set_channel, nvr_set_ipc_autoadd, nvr_reboot. Call one without confirm for a preview and a one-time token, check that the preview is what was asked for, then call it again with the same arguments and confirm='<token>'. confirm=true is always refused. While changes are switched off, you get the preview only.
 Log times: many recorders read log-search times as their own local time in spite of the Z suffix. search_events converts a time that carries a zone.
@@ -1448,6 +1450,8 @@ def nvr_reboot(confirm: str = "") -> str:
         "nvr_reboot", args, read_before, render, apply, tier="critical",
         switch=WRITE_SWITCH))
 
+
+option_map.attach(mcp, "hikvision")
 
 if __name__ == "__main__":
     mcp.run()

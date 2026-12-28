@@ -1,0 +1,84 @@
+{
+  "name": "home-assistant",
+  "title": "Home Assistant (smart home)",
+  "kind": "custom",
+  "devices": [
+    {
+      "vendor": "Home Assistant",
+      "model": "Home Assistant OS, Container or Core",
+      "ports": [
+        8123
+      ],
+      "signature": "Web page titled 'Home Assistant' on port 8123"
+    }
+  ],
+  "config": [
+    {
+      "key": "HOMEASSISTANT_HOST",
+      "question": "Address of Home Assistant, for example 192.0.2.60",
+      "secret": false
+    },
+    {
+      "key": "HOMEASSISTANT_TOKEN",
+      "question": "Long-lived access token (in Home Assistant: your profile > Security > Long-lived access tokens > Create)",
+      "secret": true
+    },
+    {
+      "key": "HOMEASSISTANT_PORT",
+      "question": "Port",
+      "secret": false,
+      "default": "8123"
+    },
+    {
+      "key": "HOMEASSISTANT_USE_HTTPS",
+      "question": "Is it reached over https? yes or no",
+      "secret": false,
+      "default": "no"
+    },
+    {
+      "key": "HOMEASSISTANT_VERIFY_SSL",
+      "question": "Check its https certificate? yes or no",
+      "secret": false,
+      "default": "yes"
+    }
+  ],
+  "requires": {
+    "python": ">=3.12",
+    "packages": [
+      "mcp==1.30.0",
+      "httpx==0.29.0",
+      "websockets==17.4"
+    ]
+  },
+  "start": {
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": [
+      "HOMEASSISTANT_HOST",
+      "HOMEASSISTANT_TOKEN",
+      "HOMEASSISTANT_PORT",
+      "HOMEASSISTANT_USE_HTTPS",
+      "HOMEASSISTANT_VERIFY_SSL",
+      "HOMEASSISTANT_ALLOW_WRITE",
+      "HOME_AGENT_HMAC_KEY"
+    ]
+  },
+  "probe": {
+    "host_key": "HOMEASSISTANT_HOST",
+    "port": 8123
+  },
+  "selftest": "python selftest.py",
+  "lockout": true,
+  "switches": [
+    {
+      "key": "HOMEASSISTANT_ALLOW_WRITE",
+      "off": "false",
+      "on": "true"
+    }
+  ],
+  "safety_tier": "high",
+  "core": false,
+  "notes": "The token acts with all rights of the user who made it. Services switch real things: locks, heating, alarms. Look at the preview's entity before the token is used. Users, tokens, restores and the supervisor are refused. A refused token is not sent again, because Home Assistant can ban an address."
+}

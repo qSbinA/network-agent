@@ -153,6 +153,7 @@ def test(name, options):
         env = {k: v for k, v in os.environ.items() if k not in config_keys}
         env.update({k: v for k, v in values.items() if k not in secrets})
         env.update(pair.split("=", 1) for pair in options.set)
+        env["NETWORK_AGENT_BARE"] = "1"  # nothing is added for it
         client = Client([str(python), str(HERE / "common" / "launch.py"), name,
                          "--from", where, "--root", str(root)], env, str(root))
         try:
@@ -174,6 +175,9 @@ def test(name, options):
             client.close()
     if not tools:
         raise TestError("it started, but listed no tools")
+    missing = {"find_option", "refresh_map"} - set(tools)
+    if missing and data["kind"] == "custom":
+        raise TestError("it has no %s: add option_map.attach(mcp, \"%s\") before mcp.run()" % (" and no ".join(sorted(missing)), name))
     print("ok    %s: started (%s), %d tools: %s"
           % (name, started.get("serverInfo", {}).get("name", "?"), len(tools), ", ".join(tools)))
 

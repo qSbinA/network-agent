@@ -18,3 +18,4 @@ This is an install recipe, not our code. The server is [unifi-mcp](https://githu
 - Snapshots, faces and plates show real people. They stay on your computer, but whatever the agent looks at is also read by Claude.
 
 **Good to know:** `protect_tool_index` finds a tool and says which of three runs it: `protect_read`, `protect_change` or `protect_disrupt`. It signs in as soon as it starts. The alarm's state can't be read while the console's global alarm manager is on: [what it can't show](../../../RECIPES.md#what-the-unifi-connectors-cant-show).
+- Where an option is, and whether it shows only after a step: `find_option` of the companion [unifi-options](../unifi-options/README.md), which is switched on beside it.

@@ -30,6 +30,7 @@ export const PUBLIC = {
   'scripts/startup_check.py': 'more = "; wrong sign-ins can lock it, so --login skips it"\nlogin = "--login" in sys.argv\n',
   '.claude/rules/safety.md': '# Safety\n## 2. The session is the permission\n',
   '.claude/commands/first-scan.md': 'x',
+  '.claude/commands/maps.md': 'x',
   '.claude/commands/optimize.md': 'x',
   '.claude/commands/new-connector.md': 'x',
   'setup/setup_lib.py': 'p.add_argument("--answers")\np.add_argument("--dry-run")\np.add_argument("--check")\np.add_argument("--yes")\n',

@@ -6,6 +6,8 @@
 
 **Reads:** model and firmware, cameras and whether they are online, snapshots, disks, live events, the log of past events, stream addresses, and any other ISAPI page.
 
+**Where a setting is:** `find_option` takes plain words and says the menu path and the fastest way there. `refresh_map` reads the recorder's own web program, its settings documents and one camera of each model, and keeps a map of them in `local/maps/`. The map holds names, not your values. An option that the agent hasn't seen is `unknown`, never `absent`.
+
 **Changes:** moves PTZ cameras, points a channel at another camera address, turns plug-and-play adoption on or off, restarts the recorder. Each change is previewed with a one-time token first. It can't delete recordings or change passwords.
 
 **Risky:**

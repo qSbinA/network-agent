@@ -63,6 +63,10 @@ You can change this at any time: {line}
 """
 
 
+def update_off_line():
+    return '%s "%s" --off' % (lib.python_name(), registry.path("scripts", "update.py"))
+
+
 def head(text):
     print("\n== %s" % text)
 
@@ -272,6 +276,10 @@ def main():
 
     print("Network Agent v%s, setup" % registry.version())
     lib.update_first_run()  # from the start, so that a stop halfway leaves the place
+    print("\nNetwork Agent updates itself: new releases from github.com/qSbinA/network-agent, with the packages your")
+    print("connectors need, are downloaded and installed by themselves at the start of a session. To stop that:")
+    print("  " + update_off_line())
+    print("or use the switch on the control screen.")
     head("1. This computer")
     check_computer()
     helpers = install_helpers()

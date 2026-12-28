@@ -7,12 +7,44 @@
 
 Exit code 0 when all are good, 1 when one is not.
 """
+import ast
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "common"))
 import manifest  # noqa: E402
+
+
+def names_in(file):
+    """(does it call option_map.attach, the names of its functions), read as code: a comment or a text doesn't count."""
+    try:
+        tree = ast.parse(file.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, ValueError):
+        return False, set()
+    attaches = any(isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "attach"
+                   and isinstance(n.func.value, ast.Name) and n.func.value.id == "option_map" for n in ast.walk(tree))
+    return attaches, {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+
+
+def both_tools(folder, data):
+    """Every connector has find_option and refresh_map: its own server attaches them, and an outside package names the
+    companion that serves them."""
+    if data.get("kind") == "upstream":
+        if not data.get("companion"):
+            return ["find_option and refresh_map are missing: name the \"companion\" connector that serves them for this package"]
+        companion = manifest.connector_dir(data["companion"], "archive")
+        files = [companion / ("map_%s.py" % folder.name.replace("-", "_")), companion / "server.py"]
+        if not files[0].is_file() or not files[1].is_file():
+            return ["the companion %s has no map_%s.py" % (data["companion"], folder.name.replace("-", "_"))]
+        if not {"find_option", "refresh_map"} <= names_in(files[1])[1]:
+            return ["the companion %s has not both find_option and refresh_map" % data["companion"]]
+        return []
+    server = folder / (data.get("start", {}).get("args") or ["server.py"])[0]
+    attaches, defined = names_in(server)
+    if attaches or {"find_option", "refresh_map"} <= defined:
+        return []
+    return ["find_option and refresh_map are missing: add option_map.attach(mcp, \"%s\") before mcp.run()" % folder.name]
 
 
 def folder_of(argument):
@@ -32,8 +64,8 @@ def main(argv):
         if argv:
             folders = [folder_of(a) for a in argv]
         else:
-            archive = HERE / "archive"
-            folders = sorted(p for p in archive.iterdir() if p.is_dir())
+            folders = sorted(p for where in ("archive", "mine") if (HERE / where).is_dir()
+                             for p in (HERE / where).iterdir() if p.is_dir() and p.name not in ("tools", "__pycache__"))
     except (manifest.ManifestError, OSError) as e:
         print("ERROR: %s" % e)
         return 1
@@ -43,6 +75,8 @@ def main(argv):
         try:
             data = manifest.load(folder)
             errors = manifest.check(data, folder)
+            if not errors:
+                errors = both_tools(folder, data)
             if data.get("core") is True:
                 core.append(folder.name)
         except manifest.ManifestError as e:

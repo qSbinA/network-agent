@@ -3,7 +3,8 @@
 
 The registry is the folders themselves: connectors/active/<name>/connector.json is a
 connector that is switched on, connectors/archive/<name>/connector.json one that ships
-switched off. The hooks, startup_check.py and secret_grep_gate.py read them here.
+switched off, and connectors/mine/<name>/ one that the user or the agent built. "archive"
+here means both kinds that can be switched on; a connector of one's own goes first. The hooks, startup_check.py and secret_grep_gate.py read them here.
 
 Nothing in this file prints a value. Secret values are only returned by secret_values(),
 for redaction and comparison in memory.
@@ -48,17 +49,20 @@ def connectors(where="active"):
     A manifest that can't be read still gives an entry, with "error" set, so a broken
     connector shows up instead of vanishing.
     """
-    folder = path("connectors", where)
-    found = []
-    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
-        if not os.path.isdir(os.path.join(folder, name)):
-            continue
-        manifest = read_json(os.path.join(folder, name, "connector.json"))
-        if not isinstance(manifest, dict):
-            manifest = {"error": "connector.json is missing or can't be read"}
-        manifest.setdefault("name", name)
-        found.append(manifest)
-    return sorted(found, key=lambda m: (m.get("core") is not True, m["name"]))
+    found = {}
+    for kind in ("mine", "archive") if where == "archive" else (where,):
+        folder = path("connectors", kind)
+        for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            if name in found or name == "__pycache__" or not os.path.isdir(os.path.join(folder, name)):
+                continue
+            if kind == "mine" and (name == "tools" or not os.path.isfile(os.path.join(folder, name, "connector.json"))):
+                continue
+            manifest = read_json(os.path.join(folder, name, "connector.json"))
+            if not isinstance(manifest, dict):
+                manifest = {"error": "connector.json is missing or can't be read"}
+            manifest.setdefault("name", name)
+            found[name] = manifest
+    return sorted(found.values(), key=lambda m: (m.get("core") is not True, m["name"]))
 
 
 def connector(name):

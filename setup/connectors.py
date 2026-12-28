@@ -6,8 +6,10 @@
   python setup/connectors.py configure <name>   type its address and password, in your own terminal
   python setup/connectors.py test <name>        sign in once and read; the table keeps the day it passed
   python setup/connectors.py archive <name>     switch it off and forget its settings
+  python setup/connectors.py renew              after an update: renew every connector that is on; no sign-in
 
-activate copies connectors/archive/<name>/ to connectors/active/<name>/ and builds its
+activate copies connectors/archive/<name>/ (or connectors/mine/<name>/, a connector of your
+own) to connectors/active/<name>/ and builds its
 environment in local/venvs/<name>/. Once every value it needs is there, the connector gets
 its block in .mcp.json and its tools go on Claude Code's allow list. Secrets go to
 local/secrets/<name>.json, never into .mcp.json. archive undoes all of it.
@@ -24,6 +26,7 @@ import datetime
 import filecmp
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -207,7 +210,7 @@ def list_tools(name, data):
     sys.path.insert(1, registry.path("connectors"))
     import smoketest
     values = manifest.made_up_values(data)
-    values.update({k: v for k, v in plain_values(name, data).items() if k != data["probe"]["host_key"]})
+    values.update({k: v for k, v in plain_values(name, data).items() if k != (data.get("probe") or {}).get("host_key")})
     secret_keys = {c["key"] for c in data["config"] if c["secret"]}
     with tempfile.TemporaryDirectory(prefix="network-agent-", ignore_cleanup_errors=True) as root:
         os.makedirs(os.path.join(root, "local", "secrets"))
@@ -294,7 +297,27 @@ def finish(name, data, changed):
     switch_on(name, data)
     code = self_test(name, data, first=True)
     print("Its tools appear in a new session. Approve %s when Claude Code asks." % name)
+    switch_on_companion(data)
     return code
+
+
+def switch_on_companion(data):
+    """An outside package gets find_option and refresh_map from a companion connector: it goes on with it."""
+    name = data.get("companion")
+    if not name:
+        return
+    companion, changed = activate(name)
+    if changed or name not in registry.mcp_blocks():
+        switch_on(name, companion)
+        print("%s is on too: it gives %s find_option and refresh_map." % (name, data["name"]))
+
+
+def switch_off_companion(data):
+    """Off again with the last package it serves."""
+    name = data.get("companion")
+    served = [m for m in registry.connectors("active") if m.get("companion") == name and m["name"] != data["name"]]
+    if name and not served and (is_active(name) or name in registry.mcp_blocks()):
+        cmd_archive(argparse.Namespace(name=name))
 
 
 # ---------- the self-test ----------
@@ -317,6 +340,9 @@ def self_test(name, data, first=False):
     for value in sorted(registry.secret_values(), key=len, reverse=True):
         text = text.replace(value, "***")
     print("  " + text.strip().replace("\n", "\n  "))
+    if done.returncode and re.search(r"\bHTTP (?:Error )?429\b|429 Too Many|too many sign-ins", text, re.I):
+        print("The device had too many sign-ins in a row. That says nothing about the password: test again in a few minutes.")
+        return 1
     note_test(name, not done.returncode)
     if done.returncode:
         print("The self-test of %s failed. If the password was refused, type it again: %s"
@@ -394,6 +420,7 @@ def cmd_configure(a):
 
 def cmd_archive(a):
     name = a.name
+    old = manifest.load(folder(name, "active")) if is_active(name) else {}
     target, venv = folder(name, "active"), os.path.join(lib.LOCAL, "venvs", name)
     secret = os.path.join(lib.LOCAL, "secrets", name + ".json")
     was_on = switch_off(name)
@@ -416,6 +443,8 @@ def cmd_archive(a):
         if os.path.isdir(empty) and not os.listdir(empty):
             os.rmdir(empty)
     print("%s is off. Its block, its tools on the allow list, its saved settings and secrets, and its environment are gone." % name)
+    if old.get("companion"):
+        switch_off_companion(old)
     if name == manifest.CORE:
         print("This was the core connector: without it the agent can't read your UniFi network.")
 
@@ -427,6 +456,33 @@ def cmd_test(a):
     if a.name not in registry.mcp_blocks() or not (options.dry_run or lib.venv_ready(a.name, data["requires"])):
         raise Stop("%s isn't complete yet. Run: %s" % (a.name, lib.agent_line("connectors.py", "activate", a.name)))
     return self_test(a.name, data)
+
+
+def cmd_renew(a):
+    """Bring every connector that is on up to the files that ship now: copy them, rebuild an environment whose
+    packages changed, list its tools again for the allow list, and switch on companions. Settings and secrets
+    stay, and nothing signs in."""
+    names = [m["name"] for m in registry.connectors("active") if not m.get("error")]
+    failed = []
+    for name in names:
+        try:
+            if os.path.isdir(folder(name, "archive")):
+                data, _ = activate(name)
+            else:
+                data = read_manifest(name)
+            if name not in registry.mcp_blocks() or any(missing_keys(name, data)):
+                print("%s still needs settings or a password; left as it is." % name)
+                continue
+            switch_on(name, data)
+            switch_on_companion(data)
+        except Stop as e:
+            failed.append(name)
+            print("%s: %s" % (name, e))
+    if not names:
+        print("No connector is switched on.")
+    else:
+        print("New and changed tools appear in a new session.")
+    return 1 if failed else 0
 
 
 def cmd_list(a):
@@ -462,6 +518,7 @@ def main():
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="command")
     sub.add_parser("list", parents=[common])
+    sub.add_parser("renew", parents=[common])
     for command in ("activate", "archive", "configure", "test"):
         s = sub.add_parser(command, parents=[common])
         s.add_argument("name")

@@ -42,6 +42,7 @@ from mcp.server.fastmcp import FastMCP
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
 import home_mcp_common as hmc  # noqa: E402
+import option_map  # noqa: E402
 
 # ------------------------------------------------------------- configuration
 
@@ -88,6 +89,7 @@ ALLOW_DANGEROUS = hmc.switch_on("HOME_SERVER_ALLOW_DANGEROUS")
 
 INSTRUCTIONS = """Linux home server over SSH. Other devices may depend on it (DNS, phones, smart home), so know what stops before you change it.
 
+Not sure where a setting is: find_option first; refresh_map reads the server again.
 Read tools: server_status, server_containers, server_container_logs, server_journal, server_service_health, server_read_file, server_compose, server_top. Some setups also have server_docs, phone_chain_status and server_asterisk (commands such as "core show ..." and "pjsip list ..." only read).
 
 Tools that change something: server_run, server_write_file, server_container_action, server_reboot, server_asterisk with any other command, server_place_test_call. Call one without confirm for a preview and a one-time token, check that the preview is what was asked for, then call it again with the same arguments and confirm='<token>'. confirm=true is always refused. While changes are switched off, you get the preview only.
@@ -982,6 +984,8 @@ if ASTERISK:
     mcp.tool(annotations={"title": "Place Test Call (rings a real phone)",
                           "readOnlyHint": False, "destructiveHint": True})(server_place_test_call)
 
+
+option_map.attach(mcp, "home-server", title="home server")
 
 if __name__ == "__main__":
     mcp.run()

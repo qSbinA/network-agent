@@ -6,6 +6,8 @@
 
 **Reads:** health, containers and their logs, the system journal, services, files, compose projects, processes.
 
+**Where a setting is:** `find_option` takes plain words and says where the setting is and the fastest way there, from a map kept in `local/maps/`. `refresh_map` makes it by reading the server: services, SSH and system settings, Docker compose projects, and, when they run there, Pi-hole, Asterisk and Homebridge. It keeps names and descriptions, not values. It needs `python3` on the server. An option that the agent hasn't seen is `unknown`, never `absent`.
+
 **Changes:** starts, stops and restarts containers, writes files, runs any command (with `sudo` if asked), restarts the server. Each change is previewed with a one-time token first.
 
 **Optional parts**, each switched on by a setting:

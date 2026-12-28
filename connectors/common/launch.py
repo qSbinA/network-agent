@@ -164,6 +164,43 @@ def missing_message(name, missing):
     return "\n".join(lines)
 
 
+def extend_server():
+    """Just before one of our own servers starts answering: give it find_option and refresh_map if it has none (a
+    connector from before 1.1.2), and the tools that the agent added for it (connectors/mine/tools/<name>/)."""
+    try:
+        from mcp.server.fastmcp import FastMCP
+    except ImportError:
+        return
+    real = FastMCP.run
+
+    def run(mcp, *args, **kwargs):
+        name = os.environ.get("NETWORK_AGENT_CONNECTOR", "")
+        try:
+            own_tools(mcp, name, sys._getframe(1).f_globals)
+            # smoketest.py turns this off, so that it sees what the connector brings by itself
+            if not os.environ.get("NETWORK_AGENT_BARE") and "find_option" not in {t.name for t in mcp._tool_manager.list_tools()}:
+                import option_map
+                option_map.attach(mcp, name)
+        except Exception as e:  # the connector's own tools matter more
+            print("launch: the extra tools of %s are left out (%s: %s)" % (name, type(e).__name__, e), file=sys.stderr)
+        return real(mcp, *args, **kwargs)
+
+    FastMCP.run = run
+
+
+def own_tools(mcp, name, server):
+    """Load each tool file that scripts/add_tool.py put there. It sees the server's own names, such as `mcp`."""
+    folder = COMMON.parent / "mine" / "tools" / name
+    for file in sorted(folder.glob("*.py")) if folder.is_dir() else []:
+        if file.name.endswith("_test.py"):
+            continue
+        try:
+            code = compile(file.read_text(encoding="utf-8"), str(file), "exec")
+            exec(code, dict(server, mcp=mcp, __file__=str(file)))
+        except Exception as e:
+            print("launch: the added tool %s is left out (%s: %s)" % (file.name, type(e).__name__, e), file=sys.stderr)
+
+
 def run_server(folder, data):
     """Run the start command. A Python server runs inside this process, so
     there is no second process to leave behind on any system."""
@@ -232,7 +269,7 @@ def show(name, data, values, missing, changes_on):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="launch.py", description="Start a connector.")
     parser.add_argument("name")
-    parser.add_argument("--from", dest="where", choices=("active", "archive"), default="active")
+    parser.add_argument("--from", dest="where", choices=("active", "archive", "mine"), default="active")
     parser.add_argument("--root")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--selftest", action="store_true")
@@ -275,6 +312,9 @@ def main(argv=None):
             return subprocess.call([sys.executable, str(script)] + data["selftest"].split()[2:],
                                    cwd=str(folder))
         apply_environment(data, values, root)
+        os.environ["NETWORK_AGENT_CONNECTOR"] = options.name
+        if data["kind"] == "custom":
+            extend_server()
         if data["kind"] == "upstream" and data["lockout"]:
             # The custom servers check this lock themselves; these can't.
             import home_mcp_common

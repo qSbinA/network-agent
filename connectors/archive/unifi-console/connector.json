@@ -1,0 +1,82 @@
+{
+  "name": "unifi-console",
+  "title": "UniFi console settings (UniFi OS)",
+  "kind": "custom",
+  "devices": [
+    {
+      "vendor": "Ubiquiti",
+      "model": "UDM*, UDR*, UCG*, UDW, UX*, EFG, UCK*, UNVR*, CloudKey*",
+      "ports": [
+        443
+      ],
+      "signature": "UniFi OS console"
+    }
+  ],
+  "config": [
+    {
+      "key": "UNIFI_CONSOLE_HOST",
+      "question": "Address of the UniFi console, for example 192.0.2.1",
+      "secret": false
+    },
+    {
+      "key": "UNIFI_CONSOLE_USERNAME",
+      "question": "User name (a local account made for the agent, not your ui.com sign-in)",
+      "secret": false
+    },
+    {
+      "key": "UNIFI_CONSOLE_PASSWORD",
+      "question": "Password of that account",
+      "secret": true
+    },
+    {
+      "key": "UNIFI_CONSOLE_PORT",
+      "question": "HTTPS port of the console",
+      "secret": false,
+      "default": "443"
+    },
+    {
+      "key": "UNIFI_CONSOLE_VERIFY_SSL",
+      "question": "Check the console's certificate? true or false (false suits its self-signed one)",
+      "secret": false,
+      "default": "false"
+    }
+  ],
+  "requires": {
+    "python": ">=3.12",
+    "packages": [
+      "mcp==1.30.0",
+      "httpx==0.29.0"
+    ]
+  },
+  "start": {
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": [
+      "UNIFI_CONSOLE_HOST",
+      "UNIFI_CONSOLE_USERNAME",
+      "UNIFI_CONSOLE_PASSWORD",
+      "UNIFI_CONSOLE_PORT",
+      "UNIFI_CONSOLE_VERIFY_SSL",
+      "UNIFI_CONSOLE_ALLOW_WRITE",
+      "HOME_AGENT_HMAC_KEY"
+    ]
+  },
+  "probe": {
+    "host_key": "UNIFI_CONSOLE_HOST",
+    "port": 443
+  },
+  "selftest": "python selftest.py",
+  "lockout": true,
+  "switches": [
+    {
+      "key": "UNIFI_CONSOLE_ALLOW_WRITE",
+      "off": "false",
+      "on": "true"
+    }
+  ],
+  "safety_tier": "high",
+  "core": false,
+  "notes": "The settings of the console itself: name, time zone, screen, backups, updates, email, certificates, its notifications and logging. The apps on it have their own recipes. Admins, sign-ins, SSH, remote access, restart, power, reset and firmware are never changed."
+}

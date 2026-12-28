@@ -2,6 +2,7 @@
   "name": "unifi-protect",
   "title": "UniFi Protect (cameras, sensors, recordings)",
   "kind": "upstream",
+  "companion": "unifi-options",
   "devices": [
     {
       "vendor": "Ubiquiti",

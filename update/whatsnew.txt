@@ -1,0 +1,1 @@
+it now updates itself from the published releases (to stop that: python scripts/update.py --off), and it knows where every option of your devices is (type /maps once).

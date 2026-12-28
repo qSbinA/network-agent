@@ -14,6 +14,7 @@ TOKEN_KEY = "HOME_AGENT_HMAC_KEY"
 KEYS = ("name", "title", "kind", "devices", "config", "requires", "start",
         "probe", "selftest", "lockout", "switches", "safety_tier", "core",
         "notes")
+OPTIONAL_KEYS = ("companion",)  # upstream: the connector that maps its options (validate.py asks for it)
 KINDS = ("upstream", "custom")
 TIERS = ("info", "low", "high", "critical")
 CORE = "unifi-network"
@@ -31,9 +32,12 @@ class ManifestError(Exception):
 
 
 def connector_dir(name, where="active"):
-    """Folder of a connector: `where` is "active" or "archive"."""
+    """Folder of a connector: `where` is "active", "archive" or "mine". "archive" means the connector as it can be
+    switched on: the user's own in connectors/mine/ first, else the one that ships."""
     if not _NAME.match(name or ""):
         raise ManifestError("not a connector name: %r" % name)
+    if where == "archive" and (CONNECTORS_DIR / "mine" / name / "connector.json").is_file():
+        return CONNECTORS_DIR / "mine" / name
     return CONNECTORS_DIR / where / name
 
 
@@ -88,7 +92,7 @@ def check(data, folder=None):
     """Return a list of problems; an empty list means the manifest is good.
     With `folder`, the files the manifest names must exist there too."""
     errors = []
-    _only("manifest", data, KEYS, KEYS, errors)
+    _only("manifest", data, KEYS + OPTIONAL_KEYS, KEYS, errors)
 
     name = data.get("name")
     if "name" in data and not (isinstance(name, str) and _NAME.match(name)):
@@ -231,7 +235,7 @@ def check(data, folder=None):
 
     # probe
     probe = data.get("probe")
-    if "probe" in data:
+    if "probe" in data and probe is not None:  # null: there is no device to look for, such as for this computer
         if not isinstance(probe, dict):
             errors.append("probe: must be an object")
         else:
@@ -241,6 +245,9 @@ def check(data, folder=None):
                 errors.append("probe.host_key: must be one of the plain config keys")
             if "port" in probe and not _port(probe["port"]):
                 errors.append("probe.port: must be a port number")
+
+    if "companion" in data and not (isinstance(data["companion"], str) and _NAME.match(data["companion"])):
+        errors.append("companion: must be the name of a connector")
 
     # selftest
     selftest = data.get("selftest")
@@ -271,7 +278,7 @@ def made_up_values(data):
     """Values for a test start: nothing real, and no device behind the address."""
     values = {}
     for item in data["config"]:
-        if item["key"] == data["probe"]["host_key"]:
+        if item["key"] == (data["probe"] or {}).get("host_key"):
             values[item["key"]] = "192.0.2.10"
         elif item["secret"]:
             if is_required(item):

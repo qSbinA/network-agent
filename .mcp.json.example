@@ -28,6 +28,19 @@
         "HIKVISION_VERIFY_SSL": "false"
       }
     },
+    "home-assistant": {
+      "command": "<this folder>/local/venvs/home-assistant/bin/python",
+      "args": [
+        "<this folder>/connectors/common/launch.py",
+        "home-assistant"
+      ],
+      "env": {
+        "HOMEASSISTANT_HOST": "<needed>",
+        "HOMEASSISTANT_PORT": "8123",
+        "HOMEASSISTANT_USE_HTTPS": "no",
+        "HOMEASSISTANT_VERIFY_SSL": "yes"
+      }
+    },
     "home-server": {
       "command": "<this folder>/local/venvs/home-server/bin/python",
       "args": [
@@ -66,6 +79,18 @@
         "MODEM_PORT": "80"
       }
     },
+    "mac": {
+      "command": "<this folder>/local/venvs/mac/bin/python",
+      "args": [
+        "<this folder>/connectors/common/launch.py",
+        "mac"
+      ],
+      "env": {
+        "MAC_HOST": "<needed>",
+        "MAC_USERNAME": "<needed>",
+        "MAC_PORT": "22"
+      }
+    },
     "unifi-access": {
       "command": "<this folder>/local/venvs/unifi-access/bin/python",
       "args": [
@@ -78,6 +103,35 @@
         "UNIFI_ACCESS_PORT": "443",
         "UNIFI_ACCESS_VERIFY_SSL": "false"
       }
+    },
+    "unifi-cloud": {
+      "command": "<this folder>/local/venvs/unifi-cloud/bin/python",
+      "args": [
+        "<this folder>/connectors/common/launch.py",
+        "unifi-cloud"
+      ],
+      "env": {}
+    },
+    "unifi-console": {
+      "command": "<this folder>/local/venvs/unifi-console/bin/python",
+      "args": [
+        "<this folder>/connectors/common/launch.py",
+        "unifi-console"
+      ],
+      "env": {
+        "UNIFI_CONSOLE_HOST": "<needed>",
+        "UNIFI_CONSOLE_USERNAME": "<needed>",
+        "UNIFI_CONSOLE_PORT": "443",
+        "UNIFI_CONSOLE_VERIFY_SSL": "false"
+      }
+    },
+    "unifi-options": {
+      "command": "<this folder>/local/venvs/unifi-options/bin/python",
+      "args": [
+        "<this folder>/connectors/common/launch.py",
+        "unifi-options"
+      ],
+      "env": {}
     },
     "unifi-protect": {
       "command": "<this folder>/local/venvs/unifi-protect/bin/python",
@@ -104,6 +158,14 @@
         "UNIFI_TALK_PORT": "443",
         "UNIFI_TALK_VERIFY_SSL": "false"
       }
+    },
+    "vpn": {
+      "command": "<this folder>/local/venvs/vpn/bin/python",
+      "args": [
+        "<this folder>/connectors/common/launch.py",
+        "vpn"
+      ],
+      "env": {}
     }
   }
 }

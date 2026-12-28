@@ -24,8 +24,8 @@ what's available, or help enable what's missing? `/start` runs the check again.
 - Nothing set up yet: your first suggestion is `/setup`.
 - Set up, but the map in `network/` is still empty: it is `/first-scan`.
 - A first run in progress shows as "First run: next step ...". Pick it up there. The order is
-  setup, a new session, first scan with connector placement, a new session, reach, and then
-  one offer to optimize.
+  setup, a new session, first scan with connector placement, a new session, maps, reach, and
+  then one offer to optimize.
 
 How to read the table: "answers, sign-in not tested" means the port is open and nothing more
 is proven; "sign-in passed on <date>" (or "failed on") is the last sign-in test; "works" was
@@ -53,18 +53,41 @@ proved just now. "needs <key>" means that setting or password is still missing.
 
 ## Your tools
 - **Connectors** in `connectors/active/` are switched on; `connectors/archive/` holds the
-  rest. `python setup/connectors.py list | activate | archive | configure | test <name>`.
+  rest, and `connectors/mine/` the ones built here. `python setup/connectors.py list | activate | archive | configure | test <name>`.
   A connector's preview step is yours: read the preview, check it, then confirm it yourself.
 - **SSH, only through `python setup/reach.py run <device> -- <command>`**, never a bare `ssh`.
   One door for every command means one log of every command. `reach.py list` shows the links.
 - **The browser** for what only a web page offers.
 - Where `python` isn't found, use `python3`.
-- Commands: `/setup`, `/first-scan`, `/reach`, `/optimize`, `/new-connector`, `/start`,
+- Commands: `/setup`, `/first-scan`, `/maps`, `/reach`, `/optimize`, `/new-connector`, `/start`,
   `/health`, `/diagnose`, `/audit`, `/create`, `/snapshot`, `/rollback`, `/doctor`.
 - Helpers, when they earn their keep: the `solve` skill (a playbook for hard problems), the
   `investigate` workflow (several lenses and a refute panel), and the subagents
   `network-diagnostician` (read-only deep dives), `verifier` (attacks a conclusion before it
   drives a risky change) and `network-builder` (drafts a change).
+
+## Where an option is: ask the map, never guess
+Every connector has `find_option` (plain words in; path, route, needs and state out) and
+`refresh_map`; an outside package gets them from its companion connector. The maps are built
+from this user's own devices (`/maps`) and kept in `local/maps/`.
+- Use `find_option` before you look for a setting, and always before you say that something
+  can't be done.
+- `unknown` is not "doesn't exist": look on where the answer says (the connector's tools, the
+  device's API, its web page, the maker's documentation). Say "not there" only with proof: the
+  live places looked at, on this version, and the setup steps that could reveal it.
+- `appears_after`: options show up step by step. Look again after each step and plan the next
+  one from what is there now.
+- Found something the map lacks: `refresh_map(found=...)`. A version changed, or a call failed
+  because something moved: `refresh_map(why=...)`.
+- A route with no tool, needed a second time: add the tool with `python scripts/add_tool.py
+  <connector> <tool file> <test file>`. It tests it and removes it again when a test fails.
+
+## Updates, and your own files
+This folder updates itself from the project's published releases (`SECURITY.md`);
+`python scripts/update.py --off` stops that, `--undo` goes back one version. An update replaces
+the project's files at any time. So keep what you make where it leaves it alone:
+`connectors/mine/` (connectors you build), `connectors/mine/tools/` (tools you add, through
+`scripts/add_tool.py`), `network/` and `local/`. Don't edit the project's own files for this user.
 
 ## Facts that bite, on any network
 - Some modems and recorders **lock after a few wrong sign-ins**. The connector's `lockout`

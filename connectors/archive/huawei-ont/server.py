@@ -45,6 +45,7 @@ from mcp.server.fastmcp import FastMCP
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
 import home_mcp_common as hmc  # noqa: E402
+import option_map  # noqa: E402
 
 HOST = os.environ.get("MODEM_HOST", "").strip()
 PORT = int(os.environ.get("MODEM_PORT") or 80)
@@ -87,6 +88,7 @@ _QUOTED_RE = re.compile(r'"([^"]*)"|\'([^\']*)\'')
 
 INSTRUCTIONS = """Huawei fibre modem (ONT). It is usually the only way to the internet, so treat it as critical.
 
+Not sure where a setting is: find_option first (it never signs in); refresh_map reads the modem again.
 Read tools: modem_status (model, optical levels, WAN), modem_list_options and modem_find_setting (every option, read from the modem itself), modem_get_config (current values), modem_backup_config (saves the full configuration file; do this before any change).
 
 modem_preview_change shows the exact request a change would send. On the firmware this was written for, the modem doesn't apply such a request: change settings on its web page instead. modem_reboot works, and cuts the internet, and any phone line through the modem, for about 1-3 minutes.
@@ -745,6 +747,8 @@ def modem_reboot(confirm: Optional[str] = None) -> str:
     except ONTError as e:
         return f"Error: {e}"
 
+
+option_map.attach(mcp, "huawei-ont", title="fibre modem")
 
 if __name__ == "__main__":
     mcp.run()

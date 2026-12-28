@@ -1,0 +1,35 @@
+{
+  "name": "unifi-options",
+  "title": "Option maps for the UniFi recipes (network, doors, cameras)",
+  "kind": "custom",
+  "devices": [
+    {
+      "vendor": "Ubiquiti",
+      "model": "no device of its own: it maps UniFi Network, Access and Protect",
+      "ports": [],
+      "signature": "Switched on together with unifi-network, unifi-access or unifi-protect"
+    }
+  ],
+  "config": [],
+  "requires": {
+    "python": ">=3.12",
+    "packages": [
+      "mcp==1.30.0",
+      "httpx==0.29.0"
+    ]
+  },
+  "start": {
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": []
+  },
+  "probe": null,
+  "selftest": "python selftest.py",
+  "lockout": true,
+  "switches": [],
+  "safety_tier": "info",
+  "core": false,
+  "notes": "Gives find_option and refresh_map for the three UniFi recipes, which have none of their own. It only reads. It has no settings: it uses those of the recipes that are switched on, including their passwords, and a refused password locks every recipe that uses the same one. The maps are built from your own console and stay in local/maps/."
+}

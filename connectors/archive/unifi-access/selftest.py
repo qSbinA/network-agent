@@ -2,7 +2,7 @@
 of devices or doors. It asks the console directly, without the MCP server, and
 never touches a door.
 
-Run it with the setup tools, or: python selftest.py
+Run it with the setup tools, or: python selftest.py [--offline]
 """
 import os
 import sys
@@ -17,8 +17,12 @@ from selftest_kit import Checks, open_console  # noqa: E402
 PATHS = ("/proxy/access/api/v2/devices", "/proxy/access/api/v2/doors",
          "/proxy/access/api/v2/door_groups", "/proxy/access/api/v1/doors")
 
-launch.prepare_selftest(HERE)
+OFFLINE = "--offline" in sys.argv  # only what needs no console
+launch.prepare_selftest(HERE, offline=OFFLINE)
 checks = Checks("unifi-access")
+checks.check("changes are off during the test", os.environ.get("UNIFI_ACCESS_READ_ONLY") == "true")
+if OFFLINE:
+    checks.finish()
 console = open_console(checks, "unifi-access", "UNIFI_ACCESS_", os.environ)
 
 answer, tried = None, []

@@ -51,24 +51,29 @@ mention it at the end.
 the dates in `INDEX.md`. Weak spots go into `security-debt.md`, faults into `known-issues.md`.
 
 ## Then place the connectors
-Compare each device with `devices` and `notes` in every `connectors/archive/*/connector.json`.
+Compare each device with `devices` and `notes` in every `connectors/archive/*/connector.json`, and in
+`connectors/mine/*/connector.json` if this folder has connectors of its own.
 Switch on each one that fits: `python setup/connectors.py activate <name> --set <KEY>=<address>`,
 with the `host_key` from its manifest. It names the secret it still needs. The rest stay archived.
 
 - The UniFi connectors all match a console. One fits only when its app runs there.
 - A likely model is enough if you say which part is a guess. The right maker alone isn't.
 - A connector serves one address: the device that matters most. The others are for `/reach`.
+- `unifi-console` fits the console too. `unifi-cloud` helps only someone who wants to look in from away.
+  `unifi-options` needs nothing: it goes on by itself with the UniFi recipes.
+- `vpn` fits a computer that is used from outside as well. `home-assistant` and `mac` fit what their
+  names say.
 - `home-server` suits a machine whose containers, DNS or phones others rely on. For any other
   server, SSH is enough.
 - Say so when the connector's `README.md` doesn't call that model tested.
 
 A device worth reading or controlling that no connector fits goes into `network/next-actions.md` for
-`/new-connector`, the most useful first.
+`/new-connector`, the most useful first. `/maps` offers it then.
 
 ## End with
 1. In a few lines: what is there, what surprised you, what is still unknown.
 2. The connectors you switched on, and why. For each secret still needed: its key name, the one line
    that sets it, and what to answer to the other questions. The connectors of one console can share
    its local account.
-3. `local/first-run.json` updated, `next` being `/reach`.
-4. The request to run those lines, start a new session, approve the connectors and type `/reach`.
+3. `local/first-run.json` updated, `next` being `/maps`.
+4. The request to run those lines, start a new session, approve the connectors and type `/maps`.

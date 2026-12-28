@@ -2,6 +2,7 @@
   "name": "unifi-network",
   "title": "UniFi Network (gateway, switches, access points, clients)",
   "kind": "upstream",
+  "companion": "unifi-options",
   "devices": [
     {
       "vendor": "Ubiquiti",

@@ -27,9 +27,6 @@ def env_example(connectors):
 # Signs the confirm tokens of %s.
 # Setup makes it: 64 hex characters.
 %s=
-
-# Optional: a Site Manager API key from unifi.ui.com, to look in from outside.
-UNIFI_API_KEY=
 """ % (lib.CHANGES, signed, lib.TOKEN)
 
 

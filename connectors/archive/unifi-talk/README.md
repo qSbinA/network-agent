@@ -22,3 +22,7 @@ Talk has no official API. This connector uses the same internal one as the Talk 
 - When calls fail, ask the phone company's side first: the subscription, the number, caller ID. The settings here are often right.
 - An "answered" call in the log doesn't prove that people heard each other.
 - A gateway's id is a whole number, not text.
+
+## Where an option is
+
+`find_option` says where a setting of Talk is, the fastest way to it, and whether it shows only after a step. `refresh_map` reads it again. The map is built from your own console on the first question and stays in `local/maps/`.

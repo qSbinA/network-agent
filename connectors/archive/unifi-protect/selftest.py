@@ -4,7 +4,7 @@ nothing.
 
 So far it ran against one real console with Protect.
 
-Run it with the setup tools, or: python selftest.py
+Run it with the setup tools, or: python selftest.py [--offline]
 """
 import os
 import sys
@@ -15,8 +15,12 @@ sys.path.insert(0, str(HERE.parents[1] / "common"))
 import launch  # noqa: E402
 from selftest_kit import Checks, open_console  # noqa: E402
 
-launch.prepare_selftest(HERE)
+OFFLINE = "--offline" in sys.argv  # only what needs no console
+launch.prepare_selftest(HERE, offline=OFFLINE)
 checks = Checks("unifi-protect")
+checks.check("changes are off during the test", os.environ.get("UNIFI_PROTECT_READ_ONLY") == "true")
+if OFFLINE:
+    checks.finish()
 console = open_console(checks, "unifi-protect", "UNIFI_PROTECT_", os.environ)
 
 status, answer = console.get("/proxy/protect/api/bootstrap")

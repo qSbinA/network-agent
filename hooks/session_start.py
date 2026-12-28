@@ -6,16 +6,33 @@ first run stands (local/first-run.json); whether changes are on; and, when there
 connector locked by wrong sign-ins, the newest snapshots, open checks, the running plan and
 changes that still need a changelog entry.
 
-Read-only. At most 80 lines and 8 KB. On any error it prints what it has and exits 0.
+Before anything else it runs scripts/update.py, which may install a newer published release at a new
+session (SECURITY.md) and hands back at most one line about it. Apart from that, read-only.
+At most 80 lines and 8 KB. On any error it prints what it has and exits 0.
 """
 
 import filecmp
+import json
 import os
 import subprocess
 import sys
 
 MAX_LINES, MAX_BYTES = 80, 8000
 TABLE_SECONDS = 12  # startup_check.py stops itself after 7
+
+
+def update(root, event):
+    """The updater's one line, or "". It runs first and on its own, so that a broken module here can't
+    stop it from putting an old version back. No time limit: an install runs the quick checks."""
+    script = os.path.join(root, "scripts", "update.py")
+    if not os.path.isfile(script):
+        return ""
+    try:
+        done = subprocess.run([sys.executable, script, "--session-start"], input=json.dumps(event).encode(),
+                              capture_output=True, cwd=root, **({"creationflags": 0x08000000} if os.name == "nt" else {}))
+    except OSError:
+        return ""
+    return " ".join(done.stdout.decode("utf-8", "replace").split())
 
 
 def table(root):
@@ -45,7 +62,7 @@ def first_run(registry):
     if not state:
         return []
     step = str(state.get("next") or "").strip() if registry.is_set_up() else "/setup"
-    if step.lstrip("/") in ("setup", "first-scan", "reach", "optimize"):
+    if step.lstrip("/") in ("setup", "first-scan", "maps", "reach", "optimize"):
         step = "/" + step.lstrip("/")
     if not step and not state.get("optimize_offered"):
         step = "offer /optimize, once"
@@ -98,10 +115,19 @@ def open_items(root, *place):
 
 
 def main():
+    try:
+        event = json.loads(sys.stdin.buffer.read().decode("utf-8-sig", "replace") or "{}")
+    except (ValueError, OSError):
+        event = {}
+    event = event if isinstance(event, dict) else {}
+    here = os.environ.get("HOME_AGENT_REPO") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    news = update(here, event)  # before the imports below: the update may replace them
     import hook_common as hc
     registry, root = hc.registry, hc.ROOT
-    source = hc.read_event().get("source") or "startup"
+    source = event.get("source") or "startup"
     out = table(root)
+    if news:
+        out.append("Tell the user this in one line in your first reply: " + news)
 
     def add(block, *args):
         try:

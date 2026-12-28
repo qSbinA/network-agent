@@ -1,0 +1,43 @@
+{
+  "name": "unifi-cloud",
+  "title": "UniFi cloud (Site Manager, unifi.ui.com)",
+  "kind": "custom",
+  "devices": [
+    {
+      "vendor": "Ubiquiti",
+      "model": "UDM*, UDR*, UCG*, UDW, UX*, EFG, UCK*, UNVR*, CloudKey*",
+      "ports": [],
+      "signature": "A console that is linked to a ui.com account (Remote Access on); this recipe talks to the cloud, not to the console"
+    }
+  ],
+  "config": [
+    {
+      "key": "UNIFI_CLOUD_API_KEY",
+      "question": "Read-only API key from unifi.ui.com > Settings > API Keys",
+      "secret": true
+    }
+  ],
+  "requires": {
+    "python": ">=3.12",
+    "packages": [
+      "mcp==1.30.0",
+      "httpx==0.29.0"
+    ]
+  },
+  "start": {
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": [
+      "UNIFI_CLOUD_API_KEY"
+    ]
+  },
+  "probe": null,
+  "selftest": "python selftest.py",
+  "lockout": true,
+  "switches": [],
+  "safety_tier": "info",
+  "core": false,
+  "notes": "Reads only: consoles, sites, devices and the internet line as the UniFi cloud sees them, also away from home. The key goes to api.ui.com and nowhere else. A key that is refused is not tried again."
+}

@@ -50,7 +50,7 @@ body:
     attributes:
       label: Version of Network Agent
       description: The first line of the startup table shows it, and so does the file VERSION.
-      placeholder: v1.1 public
+      placeholder: v1.1.2 public
     validations:
       required: true
   - type: textarea

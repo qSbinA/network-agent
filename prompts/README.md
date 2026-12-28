@@ -1,18 +1,19 @@
 # The operating prompts
 
-Four prompts take a network that nobody has described and leave it mapped, reachable and tuned.
+Five prompts take a network that nobody has described and leave it mapped, reachable and tuned.
 Each says what to achieve, what complete looks like and where the limits are. The method is yours.
 This file holds what they share, so read it before any of them.
 
 | Prompt | Command | First use | Use it again |
 |---|---|---|---|
 | `first-scan.md` | `/first-scan` | after setup | equipment was added, moved or replaced, or the map looks wrong |
-| `reach.md` | `/reach` | in the new session after the scan | a new or reset device, or a waiting step is done |
+| `maps.md` | `/maps` | in the new session after the scan | a new connector, or a device's software changed a lot |
+| `reach.md` | `/reach` | after the maps | a new or reset device, or a waiting step is done |
 | `optimize.md` | `/optimize` | offered once, after reach | any time: every few months, or after a change of provider or equipment |
 | `new-connector.md` | `/new-connector <device>` | when no connector fits a device | another such device, or an update broke a connector you built |
 
 **The first run, in order:** `/setup`, a new session, `/first-scan` with connector placement, a new
-session, `/reach`, then one offer to optimize.
+session, `/maps`, `/reach`, then one offer to optimize.
 
 ## Where every prompt starts
 With the connection table (`python scripts/startup_check.py`). Use every path that works, and don't
@@ -67,7 +68,7 @@ Claude Code asks, and types the next command.
 
 ## Keeping the place: `local/first-run.json`
 
-    {"done": ["setup", "first-scan"], "next": "/reach", "optimize_offered": false}
+    {"done": ["setup", "first-scan"], "next": "/maps", "optimize_offered": false}
 
 - `done`: the steps that are finished. `next`: the command that comes now. `setup.py` starts
   the file; you update it when a step is complete, and keep whatever else it holds.

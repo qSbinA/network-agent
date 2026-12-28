@@ -40,6 +40,7 @@ from mcp.server.fastmcp import FastMCP
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
 import home_mcp_common as hmc  # noqa: E402
+import option_map  # noqa: E402
 
 HOST = os.environ.get("HT813_HOST", "").strip()
 PORT = int(os.environ.get("HT813_PORT") or 80)
@@ -80,6 +81,8 @@ ht813_set_config and ht813_reboot change the device. Call them without confirm f
 ht813_set_config saves all settings first, then compares every value on the page after the change, because the device takes the whole form at once.
 
 ht813_reboot drops a call in progress and takes the phone line down for about a minute. For some minutes afterwards the login page hands out an empty session token: that is normal, so don't restart it again.
+
+Not sure where a setting is: find_option first. Its answer says unknown where the map has no match, never that there is none.
 
 Not possible here: the web passwords (P2, P196, P28113), factory reset, configuration upload."""
 
@@ -256,6 +259,9 @@ def _parse_config_page(body: str) -> dict:
         raise HTError("Could not find the settings form on the page - the firmware "
                       "layout may differ from 1.0.13.x.")
     form = body[body.rfind("<form", 0, i):body.find("</form>", i)]
+    # A browser sends nothing that is commented out. Read as fields, those would be posted back too, and a commented
+    # second copy of a setting (the advanced page has one of P28115, the WAN blacklist) would replace the real one.
+    form = re.sub(r"<!--.*?-->", "", form, flags=re.S)
     token = _search(r'name="session_token"[^>]*value="([0-9a-f]*)"', form)
     gnkey = _search(r'name=["\']?gnkey["\']?[^>]*value=["\']?([0-9a-fA-F]+)', form) or "0b82"
     fields: list[dict] = []
@@ -869,6 +875,8 @@ def ht813_reboot(confirm: str = "") -> str:
         read_before_state, preview_render, apply,
         tier="high", switch=WRITE_SWITCH)
 
+
+option_map.attach(mcp, "ht813")
 
 if __name__ == "__main__":
     mcp.run()

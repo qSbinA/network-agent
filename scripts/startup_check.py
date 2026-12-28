@@ -25,9 +25,14 @@ Usage:
 The rows come from connectors/active/, local/links.json and your own settings; no address is
 built in. It changes nothing and prints no secret. Every probe runs in the background and
 the table prints when time is up, so a name lookup that hangs can't hold it back.
+Under the table: a line for each connector that is on and has no map of its options yet
+(local/maps/, built by /maps). A sign-in test from before its password was last changed
+doesn't count.
+
 ENVIRONMENT.md says what each path is for. Python's standard library only.
 """
 
+import datetime
 import json
 import os
 import re
@@ -185,7 +190,28 @@ def last_sign_in(m):
     if test.get("passed") is False:
         return FAILED % test.get("date"), "; SELF-TEST FAILED: python setup/connectors.py test %s" % name
     more = "; wrong sign-ins can lock it, so --login skips it" if m.get("lockout") is True else ""
+    if test.get("passed") and changed_since(name, test.get("date")):
+        return ANSWERS, "; its password was changed after the last test" + more
     return (PASSED % test["date"] if test.get("passed") and test.get("date") else ANSWERS), more
+
+
+def changed_since(name, date):
+    """True when the connector's secrets file was written on a later day than its last sign-in test."""
+    try:
+        written = os.path.getmtime(registry.path("local", "secrets", name + ".json"))
+    except OSError:
+        return False
+    return bool(date) and datetime.date.fromtimestamp(written).isoformat() > str(date)
+
+
+def map_lines(active):
+    """One line for each connector that is on and has no option map yet. A companion has none of its own."""
+    companions = {m.get("companion") for m in active}
+    missing = [m["name"] for m in active if not m.get("error") and m["name"] not in companions
+               and m["name"] in registry.mcp_blocks()
+               and not os.path.isfile(registry.path("local", "maps", m["name"] + ".json"))]
+    return ["No option map yet for %s. /maps builds it, so the agent looks a setting up and doesn't guess."
+            % ", ".join(missing)] if missing else []
 
 
 def expand(text):
@@ -295,14 +321,18 @@ def browser_row(probes):
 def cloud_row(probes):
     path, key = "UniFi cloud (Site Manager API)", registry.dotenv().get("UNIFI_API_KEY", "")
     if not key or key.startswith("<"):
-        return lambda: (path, OFF, "no UNIFI_API_KEY in .env (optional, for when you're away)")
+        return lambda: (path, OFF, "optional, for when you're away: python setup/connectors.py activate unifi-cloud")
     probes.add("cloud", http, "https://api.ui.com/v1/hosts", {"X-API-KEY": key})
 
     def row():
         code, why = probes.get("cloud")
         if code is None:
             return path, DOWN, "api.ui.com: %s" % why
-        return (path, WORKS, "the key is accepted") if code == 200 else (path, OFF, "the key was refused (HTTP %s)" % code)
+        if code == 200:
+            return path, WORKS, "the key is accepted"
+        if code in (401, 403):
+            return path, OFF, "the key was refused (HTTP %s)" % code
+        return path, ANSWERS, "api.ui.com is reachable but answered HTTP %s; that says nothing about the key" % code
     return row
 
 
@@ -429,7 +459,9 @@ def main():
     makers = connector_rows(probes)
     makers.append(console_row(probes, host, port))
     makers += link_rows(probes, host)
-    makers += [browser_row(probes), cloud_row(probes), vpn_row(probes)]
+    # With the connector unifi-cloud on, its own row says it all
+    cloud = [] if any(m["name"] == "unifi-cloud" for m in registry.connectors("active")) else [cloud_row(probes)]
+    makers += [browser_row(probes)] + cloud + [vpn_row(probes)]
 
     ready = [m for m in registry.connectors("active") if not m.get("error") and not registry.settings(m)[1]
              and m["name"] in registry.mcp_blocks()]
@@ -461,6 +493,8 @@ def main():
         print("%-*s | %-*s | %s" % (w1, a, w2, b, c))
     print("%d work, %d answer, %d not enabled, %d not reachable. What each path is for: ENVIRONMENT.md"
           % tuple(sum(r[1].startswith(k) for r in rows) for k in (WORKS, "answers", OFF, DOWN)))
+    for line in map_lines(registry.connectors("active")):
+        print(line)
     if login:
         skipped = [m["name"] for m in ready if m.get("lockout") is True]
         tested = len(ready) - len(skipped)

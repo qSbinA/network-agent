@@ -36,6 +36,7 @@ from mcp.server.fastmcp import FastMCP
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
 import home_mcp_common as hmc  # noqa: E402
+import option_map  # noqa: E402
 
 HOST = os.environ.get("UNIFI_TALK_HOST", "").strip()
 PORT = os.environ.get("UNIFI_TALK_PORT", "443").strip()
@@ -1435,6 +1436,8 @@ def talk_recording_rules() -> str:
     """List call-recording rules."""
     return _get("call_recording_rule")
 
+
+option_map.attach(mcp, "unifi-talk")  # find_option and refresh_map; how the map is read: map_source.py
 
 if __name__ == "__main__":
     mcp.run()

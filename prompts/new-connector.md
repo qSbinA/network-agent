@@ -2,13 +2,14 @@
 
 Read `prompts/README.md` first.
 
-**Goal.** Tools for a device that no connector in `connectors/archive/` fits. If the person named
+**Goal.** Tools for a device that no connector in `connectors/archive/` or `connectors/mine/` fits. If the person named
 none, take the first one listed for `/new-connector` in `network/next-actions.md`. Start from the
 connection table and what `network/` says about the device; if it isn't there, find it first. If it
 is noted there as built and waiting for its first real read, go straight to that read, at the end of
 "Then".
 
-**Complete means** a folder `connectors/archive/<name>/` that passes `python connectors/validate.py`
+**Complete means** a folder `connectors/mine/<name>/` (your own connectors live there, where an
+update leaves them alone) with both `find_option` and `refresh_map`, that passes `python connectors/validate.py`
 and `python connectors/smoketest.py <name>`, is switched on, and has read something true from the
 real device. Until then, say which part is unproven.
 
@@ -24,13 +25,16 @@ Fill in the brief and start a separate session with it. If you can't, use a sub-
 that, do it here. The builder works only inside that connector's folder.
 
 > Build a connector for **<maker, model, firmware>** at **<address>**, in
-> `connectors/archive/<name>/`. Work only in that folder, and write 192.0.2.x there, never the real
+> `connectors/mine/<name>/`. Work only in that folder, and write 192.0.2.x there, never the real
 > address.
 > **It should** read <...> and change <... or nothing>. **Known so far:** <ports, API or web pages,
 > documentation, kind of sign-in, after how many wrong ones it locks>.
 > Read `connectors/README.md` and the archived connector most like this one, and follow their shape.
 > - **Server:** small. Read tools first. Then the change tools, each with a preview of before and
 >   after that the agent checks and confirms itself, and a fresh read as proof.
+> - **The map:** `option_map.attach(mcp, "<name>")` before `mcp.run()`, and a `map_source.py` that reads
+>   from the device where each option is (`connectors/common/option_map.py` says how; `connectors/archive/ht813/`
+>   is an example). It answers `unknown`, never "not there", and marks what appears only after a step.
 > - **`connector.json`:** every key; packages pinned; `switches` that keep each change tool off until
 >   changes are on, or an empty list where nothing can be changed; `lockout` true unless the maker says it can't lock.
 > - **`README.md`** (what it reads, changes and risks) and **`selftest.py`** (signs in once, reads,
@@ -51,7 +55,7 @@ Read the code yourself. `python setup/connectors.py activate <name> --set <KEY>=
 that it is built and waits for its first real read, and have them type `/new-connector <name>` there.
 
 In that session, do one real read with each read tool, and let the person compare a value with the
-device itself. Fix what differs, in the archive folder, and activate again. Update the device's Reach
+device itself. Fix what differs, in `connectors/mine/<name>/`, and activate again. Then call `refresh_map`. Update the device's Reach
 in `network/inventory.md` and clear its line in `next-actions.md`.
 
 ## Two examples

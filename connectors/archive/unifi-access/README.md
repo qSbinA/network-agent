@@ -22,3 +22,4 @@ This is an install recipe, not our code. The server is [unifi-mcp](https://githu
 - It signs in as soon as it starts. It doesn't say whether a door is locked or open, and visitors need the API key: [what it can't show](../../../RECIPES.md#what-the-unifi-connectors-cant-show).
 - Which paths exist differs per Access version. The self-test tries several.
 - A press on the doorbell or intercom can ring every phone in the building. Look at the events instead of pressing it.
+- Where an option is, and whether it shows only after a step: `find_option` of the companion [unifi-options](../unifi-options/README.md), which is switched on beside it.

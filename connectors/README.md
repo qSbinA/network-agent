@@ -1,6 +1,6 @@
 # Connectors
 
-A connector lets the agent talk to one kind of device. They all ship in `archive/`, switched off. Setup copies the ones you need to `active/`.
+A connector lets the agent talk to one kind of device. They all ship in `archive/`, switched off. Setup copies the ones you need to `active/`. The ones built on your computer, by you or by `/new-connector`, live in `mine/`: they are yours, and an update never touches them.
 
 | Connector | For | Kind |
 |---|---|---|
@@ -12,6 +12,12 @@ A connector lets the agent talk to one kind of device. They all ship in `archive
 | [ht813](archive/ht813/README.md) | Grandstream HT813 telephone adapter | our code |
 | [huawei-ont](archive/huawei-ont/README.md) | Huawei fibre modem | our code |
 | [home-server](archive/home-server/README.md) | Linux home server over SSH | our code |
+| [unifi-console](archive/unifi-console/README.md) | the UniFi console's own settings | our code |
+| [unifi-cloud](archive/unifi-cloud/README.md) | the UniFi cloud, read only | our code |
+| [unifi-options](archive/unifi-options/README.md) | option maps for the three UniFi recipes; goes on by itself with them | our code |
+| [home-assistant](archive/home-assistant/README.md) | Home Assistant | our code |
+| [mac](archive/mac/README.md) | a Mac over SSH | our code |
+| [vpn](archive/vpn/README.md) | VPN status of this computer, read only | our code |
 
 A recipe installs somebody else's server, in a tested version. The three UniFi recipes use [unifi-mcp](https://github.com/sirkirby/unifi-mcp) by sirkirby and contributors (MIT license).
 
@@ -34,12 +40,17 @@ python connectors/validate.py             is every manifest complete?
 python connectors/smoketest.py <name>     does it start? Made-up settings, no device
 ```
 
+## Option maps
+
+Every connector has `find_option` (where is this setting, and how do I get there?) and `refresh_map`. A map is built from your own device and stays in `local/maps/`; none ships. A server of your own gets both with `option_map.attach(mcp, "<name>")`, and says how to read the device in a `map_source.py` beside it. A recipe names a `companion` connector that serves them. `validate.py` refuses a connector without both.
+
 ## Making one
 
-Copy the folder that is most like yours in `archive/`. It holds:
+Copy the folder that is most like yours in `archive/` to `mine/`. It holds:
 
 - `connector.json`, the manifest. `validate.py` says what is missing. `switches` stays an empty list when the connector only reads.
 - `server.py`, or for a recipe only the start command.
+- `map_source.py`, how its option map is read (`ht813` is an example).
 - `selftest.py`, which signs in once, reads, and changes nothing. `common/selftest_kit.py` helps.
 - `README.md`: which device, what it reads, what it changes, what is risky.
 

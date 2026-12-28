@@ -23,3 +23,4 @@ This is an install recipe, not our code. The server is [unifi-mcp](https://githu
 - Cameras or devices behind another recorder or router don't show up as clients.
 - It signs in as soon as it starts, in every session. Too many wrong sign-ins block the account for a while.
 - Wi-Fi details in the client list, a client's last access point and the switch count can be missing or old: [what it can't show](../../../RECIPES.md#what-the-unifi-connectors-cant-show).
+- Where an option is, and whether it shows only after a step: `find_option` of the companion [unifi-options](../unifi-options/README.md), which is switched on beside it.

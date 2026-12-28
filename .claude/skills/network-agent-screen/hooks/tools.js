@@ -4,6 +4,7 @@ import { clean, shortTitle } from './logic.js'
 
 export const SETUP = 'setup/setup.py'
 export const REACH = 'setup/reach.py'
+export const UPDATE = 'scripts/update.py'
 export const CONNECTORS = 'setup/connectors.py'
 export const LAUNCH = 'connectors/common/launch.py'
 
@@ -146,11 +147,13 @@ export function readFirstRun(text) {
 export function firstSteps(first, before) {
   const has = (step) => first.done.includes(step)
   const isReached = has('reach') || (first.isThere && has('first-scan') && first.next === '')
+  const isMapped = has('maps') || isReached
   const steps = [
     { id: 'setup', label: 'Set up this computer', isDone: has('setup') },
     { id: 'session-after-setup', label: 'Start a new session', isDone: has('setup') && (before.includes('setup') || has('first-scan')) },
     { id: 'scan', label: 'Find every device, and pick a connector for each', isDone: has('first-scan') },
-    { id: 'session-after-scan', label: 'Start another new session', isDone: has('first-scan') && (before.includes('first-scan') || isReached) },
+    { id: 'session-after-scan', label: 'Start another new session', isDone: has('first-scan') && (before.includes('first-scan') || isMapped) },
+    { id: 'maps', label: 'Map where every option of your devices is', isDone: isMapped },
     { id: 'reach', label: 'Give Claude its own way into each device', isDone: isReached },
   ]
   const next = steps.find((step) => !step.isDone)

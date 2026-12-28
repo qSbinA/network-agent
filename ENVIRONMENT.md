@@ -88,9 +88,9 @@ records what was found and how it is used. If you need it more than once, make i
 (`/new-connector`), so the secret stays out of your hands.
 
 ### 5. UniFi cloud
-`unifi.ui.com` in the browser, or the Site Manager API with a key: a read-only overview for when
-the user is away from home. **Enable:** they create a key at unifi.ui.com and put it in `.env`
-as `UNIFI_API_KEY`, in their own editor. Optional.
+`unifi.ui.com` in the browser, or the connector `unifi-cloud` with an API key: a read-only overview for when
+the user is away from home. **Enable:** `python setup/connectors.py activate unifi-cloud`, then they
+create a key at unifi.ui.com and type it in their own terminal. Optional.
 
 ### 6. Remote VPN
 A WireGuard tunnel makes the local paths work from outside. **Enable:** set up a VPN server on

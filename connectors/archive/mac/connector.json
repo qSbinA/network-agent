@@ -1,0 +1,81 @@
+{
+  "name": "mac",
+  "title": "A Mac over SSH (macOS settings, Docker, Homebrew, launchd)",
+  "kind": "custom",
+  "devices": [
+    {
+      "vendor": "Apple",
+      "model": "Mac with Remote Login on",
+      "ports": [
+        22
+      ],
+      "signature": "SSH banner 'SSH-2.0-OpenSSH_x.y' with a name ending in .local; a Mac often also answers on 5900 (Screen Sharing)"
+    }
+  ],
+  "config": [
+    {
+      "key": "MAC_HOST",
+      "question": "Address of the Mac, for example 192.0.2.70",
+      "secret": false
+    },
+    {
+      "key": "MAC_USERNAME",
+      "question": "Short user name on the Mac",
+      "secret": false
+    },
+    {
+      "key": "MAC_PASSWORD",
+      "question": "Password of that user (also used for sudo)",
+      "secret": true
+    },
+    {
+      "key": "MAC_PORT",
+      "question": "SSH port",
+      "secret": false,
+      "default": "22"
+    }
+  ],
+  "requires": {
+    "python": ">=3.12",
+    "packages": [
+      "mcp==1.30.0",
+      "paramiko==5.1.0"
+    ]
+  },
+  "start": {
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": [
+      "MAC_HOST",
+      "MAC_USERNAME",
+      "MAC_PASSWORD",
+      "MAC_PORT",
+      "MAC_ALLOW_WRITE",
+      "MAC_ALLOW_DANGEROUS",
+      "HOME_AGENT_HMAC_KEY"
+    ]
+  },
+  "probe": {
+    "host_key": "MAC_HOST",
+    "port": 22
+  },
+  "selftest": "python selftest.py",
+  "lockout": true,
+  "switches": [
+    {
+      "key": "MAC_ALLOW_WRITE",
+      "off": "false",
+      "on": "true"
+    },
+    {
+      "key": "MAC_ALLOW_DANGEROUS",
+      "off": "false",
+      "on": "true"
+    }
+  ],
+  "safety_tier": "critical",
+  "core": false,
+  "notes": "Turn on Remote Login on the Mac first. mac_run runs any command, with sudo if asked, so read the preview. Keep Remote Login and Screen Sharing on: they are the way in. The first connection records the host key in local/known_hosts; a changed key stops everything until the user confirms it. A wrong password, for SSH or for sudo, is tried once."
+}

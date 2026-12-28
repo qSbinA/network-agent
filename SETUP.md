@@ -22,7 +22,9 @@ Open a terminal in this folder and run:
 2. **It makes the agent's own files:** a key that signs changes (in `.env`), the agent's SSH key (in `local/keys/`), and an empty knowledge base (`network/`).
 3. **It finds your UniFi console.** You type its address. The program works out by itself whether it is a UniFi OS console, such as a Dream Machine or a Cloud Gateway, or a UniFi Network server on a computer of your own. Then it waits while you make the account below, and asks for its user name and password.
 4. **It asks one question:** may the agent change things without asking you each time?
-5. **It shows the connection table.** Then start a new session in this folder, approve the connector when Claude Code asks, and type `/first-scan`.
+5. **It shows the connection table.** Then start a new session in this folder, approve the connector when Claude Code asks, and type `/first-scan`. When it has switched your connectors on, start a new session and type `/maps`, which notes where each option of your devices is.
+
+Setup also tells you that Network Agent updates itself, packages included, and how to stop that: [README.md](README.md#updates).
 
 You can stop at any time and run it again. What is set stays as it is, the console's address too.
 
@@ -78,8 +80,9 @@ Only your user on this computer can read these files, but they are not encrypted
     python setup/connectors.py configure <name>
     python setup/connectors.py test <name>
     python setup/connectors.py archive <name>
+    python setup/connectors.py renew
 
-- **activate** copies the connector to `connectors/active/` and builds its environment. If it needs a password, it says so and prints the line for you. After an update of Network Agent, run it again: it renews the copy and keeps your settings.
+- **activate** copies the connector to `connectors/active/` and builds its environment. If it needs a password, it says so and prints the line for you. An update of Network Agent renews the copy by itself and keeps your settings; `renew` does that for all of them, without signing in.
 - **configure** asks for the address, the user name and the password. When everything is there, the connector is switched on. It works from the next session.
 - **test** signs in once and reads. It asks first, because many wrong passwords can lock an account. The day and whether it passed, nothing else, are kept in `local/sign-in-tests.json`, and the connection table shows them. While the last test has failed, `activate` and `setup.py` say so and end with exit code 1. New settings through `configure`, or `archive`, clear that; an edit of the files by hand doesn't.
 - **archive** switches it off again and deletes its settings, its password and its environment. This undoes `activate` and `configure`.

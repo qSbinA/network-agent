@@ -28,3 +28,6 @@ __pycache__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Connectors you or the agent built, and tools the agent added
+connectors/mine/

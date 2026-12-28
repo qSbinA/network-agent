@@ -1,7 +1,7 @@
 // What the screen knows, and the few ways in which it acts: read a file, send a prompt, run one of the folder's tools.
 import { clean, rowAfter } from './logic.js'
 import {
-  CONNECTORS, REACH, SETUP, askedFor, asksFirst, checkSignsIn, firstSteps, isListBroken, offers, outcome, printable, readConnector, readFirstRun, readLinks, readLocks, stateSaid, withYes,
+  CONNECTORS, REACH, SETUP, UPDATE, askedFor, asksFirst, checkSignsIn, firstSteps, isListBroken, offers, outcome, printable, readConnector, readFirstRun, readLinks, readLocks, stateSaid, withYes,
 } from './tools.js'
 
 export const PANE = 'network-agent'
@@ -36,6 +36,7 @@ export function newState() {
     checker: null, // { id, asked }: the agent of the last Run check
     agents: [], // { id, what, isDone }
     has: { setup: '', reach: '', connectors: '' }, // the text of each tool that this folder has
+    updates: '', // 'on' or 'off' where this folder updates itself, else ''
     asksFirst: true, // this folder's rule: a change waits for a "go"
     before: [], // the first-run steps that were done when this session started
     first: { isThere: false, done: [], next: '', isOffered: false },
@@ -101,6 +102,9 @@ export async function load($, s, cwd) {
 
 // Everything the three tool tabs show, from files alone. None of them holds a secret.
 export async function readFolder($, s) {
+  // Automatic updates are on unless local/update.json says they were switched off
+  const hasUpdater = await $.fs.exists(here(s, UPDATE)).catch(() => false)
+  s.updates = !hasUpdater ? '' : readObject(await readText($, here(s, 'local/update.json'))).off ? 'off' : 'on'
   s.asksFirst = asksFirst(await readText($, here(s, '.claude/rules/safety.md')))
   if (s.has.setup) {
     const offered = await $.store.get('offered:' + s.folder)
@@ -114,7 +118,8 @@ export async function readFolder($, s) {
   }
   if (!s.has.connectors) return
   const found = new Map()
-  for (const place of ['archive', 'active']) {
+  // connectors/mine/ holds the person's own connectors; one that is on is in active/ like any other
+  for (const place of ['archive', 'mine', 'active']) {
     for (const entry of await $.fs.list(here(s, 'connectors/' + place)).catch(() => [])) {
       const connector = readConnector(await readText($, here(s, 'connectors/' + place + '/' + entry.name + '/connector.json')))
       if (connector && connector.name === entry.name) found.set(connector.name, { ...connector, isActive: place === 'active' })

@@ -1,7 +1,7 @@
 """Self-test for UniFi Network: signs in to the console once and reads the
 site's health. It asks the console directly, without the MCP server.
 
-Run it with the setup tools, or: python selftest.py
+Run it with the setup tools, or: python selftest.py [--offline]
 """
 import os
 import sys
@@ -12,8 +12,12 @@ sys.path.insert(0, str(HERE.parents[1] / "common"))
 import launch  # noqa: E402
 from selftest_kit import Checks, open_console  # noqa: E402
 
-launch.prepare_selftest(HERE)
+OFFLINE = "--offline" in sys.argv  # only what needs no console
+launch.prepare_selftest(HERE, offline=OFFLINE)
 checks = Checks("unifi-network")
+checks.check("changes are off during the test", os.environ.get("UNIFI_NETWORK_READ_ONLY") == "true")
+if OFFLINE:
+    checks.finish()
 console = open_console(checks, "unifi-network", "UNIFI_NETWORK_", os.environ)
 
 site = os.environ.get("UNIFI_NETWORK_SITE", "default")

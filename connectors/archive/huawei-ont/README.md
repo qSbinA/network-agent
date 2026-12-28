@@ -8,6 +8,8 @@ It has no official API, so this connector uses its web page.
 
 **Reads:** model, optical signal, internet connections, and every setting with its value; passwords and keys show as "(secret)". The list of settings comes from your own modem. It saves the full configuration to `network/snapshots/huawei-ont/`; that file holds the modem's accounts, so keep it private.
 
+**Where a setting is:** `find_option` takes plain words and says the menu path and the fastest way there, from a map kept in `local/maps/`. `refresh_map` makes that map: it signs in once, reads the web menu's pages and the configuration file, and keeps names and menu paths, not values. A search by itself never signs in. An option that the agent hasn't seen is `unknown`, never `absent`.
+
 **Changes:** it can restart the modem. For a setting it shows the exact request, and with changes switched on it can send it. The modem it was written for ignores such a request from outside its own page, so make the change on the web page. Settings of the internet connection, fibre, remote access, web accounts and factory reset are refused by their names. That list was made for the HG8240N; another model can name them differently, so read a preview with care there.
 
 **Risky:**
