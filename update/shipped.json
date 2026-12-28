@@ -320,7 +320,7 @@
    ".claude/skills/network-agent-screen/tests/screen.test.ts": "56438107d4feff94d4d7d71c73a62522ad2f0c3a903ed107989a3783dae03cf2",
    ".claude/skills/network-agent-screen/tests/session.ts": "75fb56e8173879ada3c0920311f6f085dab1a7e60fe0cf17a4a3ca2e3ec855ad",
    ".claude/skills/network-agent-screen/tests/standin.mjs": "7347d719a8d6f02002818989328d119cd6f3c41968b6132fb1f805082bb59fb9",
-   ".claude/skills/network-agent-screen/tests/tools.test.mjs": "112c8b8783ca531911ca4def303524c93d59ca096260cea33f77a774f83a9670",
+   ".claude/skills/network-agent-screen/tests/tools.test.mjs": "a1cd641e526538853a203a7c86a7e1cb811f7c0813d41e7b4873eff344b55b5d",
    ".claude/skills/solve/SKILL.md": "00a6cf279b81d78f737a3b7f542da6e8d27c410312bbb5c60b4f1ee8ad5a1480",
    ".claude/workflows/investigate.js": "6e3d80779eff42db0aab6590cde9edb9aefb090ac98959168c852f5d131b4495",
    ".env.example": "ff0159d062da8daa7a4b68edec1d64672ce1a420ee3f8c7d6debb013efe214f2",
