@@ -2,13 +2,13 @@
 
 [Front page](../README.md) · [All documents](../docs/README.md)
 
-A connector lets the agent talk to one kind of device. They all ship in `archive/`, switched off. Setup copies the ones you need to `active/`. The ones built on your computer, by you or by `/new-connector`, live in `mine/`: they are yours, and an update never touches them.
+A connector lets the agent talk to one kind of device. They all ship in `archive/`, switched off. Setup copies the ones you need to `active/`. The ones built on your computer, by you or by `/new-connector`, live in `mine/`: they are yours, and an update never touches them. None of these has made a change on a real device yet: [what was tried](../README.md#known-limitations).
 
 | Connector | For | Kind |
 |---|---|---|
 | [unifi-network](archive/unifi-network/README.md) | UniFi gateway, switches, Wi-Fi, clients | recipe |
 | [unifi-access](archive/unifi-access/README.md) | UniFi doors | recipe |
-| [unifi-protect](archive/unifi-protect/README.md) | UniFi cameras (only read from on a real console so far) | recipe |
+| [unifi-protect](archive/unifi-protect/README.md) | UniFi cameras | recipe |
 | [unifi-talk](archive/unifi-talk/README.md) | UniFi phones | our code |
 | [hikvision](archive/hikvision/README.md) | Hikvision recorder and cameras | our code |
 | [ht813](archive/ht813/README.md) | Grandstream HT813 telephone adapter | our code |

@@ -84,15 +84,16 @@ def getting_started():
         "type %s.</li></ul><p>It asks for your trust because the folder holds small programs that run by themselves "
         "(%s and the control screen). Without your yes, neither works.</p>" % (e(s[2][1]), code("claude"), code("hooks/")),
         "<p>Type %s in the chat. The agent checks your computer, such as whether Python %s or newer is there, and helps "
-        "you install what is missing. Then it gives you one line to run yourself:</p>%s"
-        "<p>A <b>terminal</b> is a separate window where you type commands, not the chat. On Windows press Start, type "
-        "PowerShell, press Enter; a right click pastes. On a Mac press Cmd and Space, type Terminal, press Enter.</p>"
-        "<p>The program then asks, in this order:</p><ul><li>may it install what is missing;</li><li>the address of your "
+        "you install what is missing. Then it gives you one line to run yourself. It looks like this, with the place of your own folder in it:</p>%s"
+        "<p>Paste it into a <b>terminal</b>: a new, separate window for commands, never the chat. On Windows press Start, type "
+        "PowerShell, press Enter; a right click pastes. On a Mac press Cmd and Space, type Terminal, press Enter. It works "
+        "wherever the terminal opens, because the line holds the whole path.</p>"
+        "<p>The program then asks, in this order:</p><ul><li>may it install what is missing (it goes inside this folder);</li><li>the address of your "
         "UniFi console;</li><li>Enter, once the agent's own account is there (next page);</li><li>that account's user name "
         "and password (nothing shows while you type);</li><li>may it sign in once, as a test;</li><li>may the agent change "
-        "your network.</li></ul>"
+        "your network (the next page says what each answer means).</li></ul>"
         "<p>If your computer doesn't know %s, type %s in every line.</p>" % (
-            code("/setup"), F["python"], block("python setup/setup.py"), code("python"), code("python3")),
+            code("/setup"), F["python"], block('python "C:/Network-Agent/setup/setup.py"'), code("python"), code("python3")),
     ]
     account = (
         "<h2>The account on your console</h2><p>This is the first thing only you can do. The agent signs "
@@ -104,12 +105,14 @@ def getting_started():
         "<li>Choose <b>Restrict to Local Access Only</b>. On a UniFi Network server of your own, set the password yourself "
         "instead of sending an invitation.</li>"
         "<li>Give it a user name, such as <code>network-agent</code>, and a long password that you use nowhere else.</li>"
-        "<li>Give it full management if the agent may change things. A view-only role is enough if it should only read.</li>"
+        "<li>Give it a role. View-only is enough if the agent should only read. Full management lets it change things, if you also say yes to the one question below.</li>"
         "<li>Leave two-step sign-in off for this account, and save.</li></ol>"
         "<p>The words differ a little between versions. To undo it, delete that account.</p>"
         "<h3>The one question</h3>" + table(["Your answer", "What happens"], [
             ["<b>Yes</b>", "When you ask for something in a session, the agent does it, on every device it can reach."],
-            ["<b>No</b>", "It reads, explains and plans."]], ["18%", "82%"]) + WARNING +
+            ["<b>No</b>", "It reads, explains and plans. Connectors refuse changes; for SSH and the browser this is an instruction to the agent, not a lock."]], ["18%", "82%"]) + WARNING +
+        note("Not tried yet:", "no connector has made a change on a real device. On one real network, seven of them signed in "
+             "and read. With yes, say &ldquo;only look, change nothing&rdquo; when you just want an answer.") +
         "<p>Change your answer later with %s or %s. It counts from the next session (for putting the agent's key on a "
         "device, at once). Until you answer, changes are off.</p>" % (
             code("python setup/setup.py --changes on"), code("python setup/setup.py --changes off")))
@@ -125,18 +128,18 @@ def getting_started():
             ["A Claude plan with Claude Code", "Pro, Max or higher, or a team plan. The free plan doesn't include it. The agent's work counts towards your plan's usage"],
             ["A computer on that network", "Windows, macOS or Linux. Tested on one Windows 11 PC; not yet used on a Mac"],
             ["Admin access to your console", "To make an account for the agent"],
-            ["Python " + F["python"] + " or newer", "Step 4 helps you install it"]], ["34%", "66%"], keep=True)
+            ["Python " + F["python"] + " or newer", "Step 4 helps you install it. Setup then fetches what the connectors need, Python 3.13 included, into the folder"]], ["34%", "66%"], keep=True)
         + note("Good to know:", "What the agent reads on your network (device names, addresses, settings) becomes part of "
                "the conversation with Claude, which is sent to Anthropic's servers. Passwords are typed in your own "
-               "terminal and stored in the folder, not encrypted."),
+               "terminal and stored in the folder, not encrypted. Network Agent also updates itself; the Full guide says how to stop that."),
         "<h2>The steps</h2>"]
     for i in range(4):
         parts.append(step(i + 1, s[i][0], details[i]))
-    parts.append(pic("setup-terminal.png", "What the setup program prints (made-up example, a dry run: nothing was installed)", "100%"))
+    parts.append(pic("setup-terminal.png", "Part of what the setup program prints, from a made-up dry run. The file names are for the record; you only answer its questions", "100%"))
     parts.append(account)
     parts.append("<h2>After setup</h2>")
     rest = [
-        "<p>%s A connector is the small program that lets the agent talk to one kind of device.</p>" % e(s[4][1]),
+        "<p>A session is one conversation in Claude Code. %s A connector is the small program that lets the agent talk to one kind of device.</p>" % e(s[4][1]),
         "<p>Type %s. %s</p><p>For each password it needs, you get a line like this, to run in your own terminal:</p>%s"
         % (code("/first-scan"), e(s[5][1]), block("python setup/connectors.py configure <name>")),
         "<p>%s</p>" % e(s[6][1]),
@@ -155,7 +158,8 @@ def getting_started():
         "desktop app and VS Code extension show it too.</p>" % (code("/control"), F["claude_code_for_screen"])
         + pic("screen-setup-light.png", "The Setup tab on a new folder (drawn from the screen's own code; your app looks a little different)", "88%"))
     parts.append(
-        "<h2>If something goes wrong</h2>" + table(["What you see", "What to do"], [
+        "<h2>If something goes wrong</h2><p>Type the lines below in a terminal that is open in the folder: on Windows right click an "
+        "empty spot in it and choose <b>Open in Terminal</b>; on macOS and Linux type <code>cd </code>, drag the folder in and press Enter.</p>" + table(["What you see", "What to do"], [
             ["&ldquo;No UniFi console showed itself&rdquo;", "Check the address in a browser. Is this computer on the same network?"],
             ["The console refuses the sign-in", "It must be a local account without two-step sign-in. Type it again: " + code("python setup/connectors.py configure unifi-network")],
             ["A tool isn't there in the session", "Start a new session, and approve the connector when Claude Code asks"],
@@ -208,7 +212,7 @@ def full_guide():
         "<h3>Examples to type</h3><ul><li>&ldquo;What is connected to the guest Wi-Fi?&rdquo;</li><li>&ldquo;Which devices "
         "have a firmware update waiting?&rdquo;</li><li><code>/diagnose the wifi keeps dropping in the garage</code></li>"
         "<li><code>/create a guest Wi-Fi that only reaches the internet</code></li></ul><p>More: %s.</p>" % web("RECIPES.md", "RECIPES.md"),
-        h2(2, False), "<p>Run these in a terminal, in the folder. Mostly the agent runs them, or gives you the line.</p>",
+        h2(2, False), "<p>Mostly the agent runs these, or gives you the whole line. To type one yourself, open a terminal in the folder: on Windows right click an empty spot in it and choose <b>Open in Terminal</b>; on macOS and Linux type <code>cd </code>, drag the folder in and press Enter.</p>",
         table(["Tool", "What it does"], [[code(a), e(b)] for a, b in F["tools"]], ["38%", "62%"]),
         h2(3), "<p>A connector lets the agent talk to one kind of device. All fourteen are in the folder, switched off; "
         "setup switches on the first and %s adds those that fit. Turn one on or off with %s. <b>Tried</b> says honestly "

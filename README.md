@@ -36,25 +36,28 @@ You have a home or a small office with a **UniFi console**, the box that runs yo
 
 ## Who is in control
 
-During setup you answer one question: may the agent make changes? If you say yes, then starting a session and typing in it is the permission, and the agent changes your network without asking you each time. **Nothing blocks a wrong move.** The agent is told to think ahead, save a copy of the settings first where it can (a snapshot) and check each change, but it can still make a mistake, and a mistake can take your internet down.
+During setup you answer one question: may the agent make changes? If you say yes, then starting a session and typing in it is the permission, and the agent changes your network without asking you each time. **Nothing blocks a wrong move.** The agent is told to think ahead, save a copy of the settings first where it can (a snapshot) and check each change, but it can still make a mistake, and a mistake can take your internet down. No connector has made a change on a real device yet ([what was tried](#known-limitations)).
 
+- **Only want an answer?** With changes on, the agent makes the changes that your request needs. Say "only look, change nothing" when you don't want any. It is told to follow that; it isn't a lock.
 - **The record:** every change it makes through a connector or over SSH is logged in `local/logs/` (`mutations.jsonl`, and `reach.jsonl` for SSH), and the agent writes what was there before, what is there now and how to undo it in `network/changelog/`.
 - **The off switch:** run `python setup/setup.py --changes off` in a terminal in this folder. From then on the agent puts its key on no device and takes none off. From the next session on, the connectors refuse to change anything, and the agent is told to only look and explain. SSH commands and the browser are held back by that instruction, not by a lock ([SECURITY.md](SECURITY.md#what-the-agent-can-change)).
 - **Until you answer the question, changes are off.**
+- **What leaves your computer:** what the agent reads (device names, addresses, settings) becomes part of the conversation with Claude, which is sent to Anthropic's servers. Passwords are typed in your own terminal, never in the chat, and kept in this folder in plain files that are **not encrypted** ([SECURITY.md](SECURITY.md#what-claude-sees)).
 - **It updates itself.** New releases of this project, with the packages your connectors need, are downloaded and installed by themselves at the start of a session. To stop that: `python scripts/update.py --off`, or the switch on the control screen ([how it works](#updates)).
 
 Claude Code has permission prompts of its own, and they are separate from this. You may still see one for something this project doesn't set up for you, such as opening a website.
 
 ## Get started
 
-You can stop after any step, and the next session tells you where you were. A *terminal* is the window where you type commands: PowerShell on Windows, Terminal on macOS and Linux. When you have to type something there, the agent gives you the exact line. [Getting started](docs/Getting-started.pdf) shows each step with pictures.
+You can stop after any step, and the next session tells you where you were. A *session* is one conversation in Claude Code. A *terminal* is a separate window where you type commands: PowerShell on Windows, Terminal on macOS and Linux. When you have to run something there, the agent gives you the whole line to paste, with the folder's place in it, so it works wherever the terminal opens. [Getting started](docs/Getting-started.pdf) goes through each step in more detail.
 
 1. **Install Claude Code**, if you don't have it: [how to install it](https://code.claude.com/docs/en/setup). The desktop app works too. Sign in with your Claude account.
 2. **[Download the ZIP](https://github.com/qSbinA/network-agent/archive/refs/tags/v1.1.2-public.zip) and unpack it** in a place where it can stay. Setup builds things inside the folder that stop working when you move it.
-3. **Open the folder in Claude Code.** In the desktop app, go to its Code tab and choose the folder that has `README.md` directly in it. After unpacking on Windows, that is often a folder inside another one of the same name. In a terminal, go into the folder and type `claude`. Claude Code asks whether you trust the folder, because it holds small programs that run by themselves: the ones in [`hooks/`](hooks/), and the [control screen](#the-control-screen) in [`.claude/skills/network-agent-screen/`](.claude/skills/network-agent-screen/). Read them first if you want to. Without your yes, neither works.
-4. **Type `/setup`.** The agent checks what is missing, such as Python, and helps you install it. Then it gives you a line to run in your own terminal, in this folder: `python setup/setup.py`. That program:
-   - walks you through **making a local account for the agent on your console**, the first step only you can do. It has to be a local admin account without two-step sign-in, because your ui.com account doesn't work here. [SETUP.md](SETUP.md#the-account-on-your-console) shows how;
-   - asks for the console's address and that account's password. You type passwords there, hidden, and never in the chat;
+3. **Open the folder in Claude Code.** In the desktop app, go to its Code tab and choose the folder that has `README.md` directly in it. After unpacking on Windows, that is often a folder inside another one of the same name. In a terminal, go into the folder and type `claude`. Claude Code asks whether you trust the folder, because it holds small programs that run by themselves: the ones in [`hooks/`](hooks/), and the [control screen](#the-control-screen) in [`.claude/skills/network-agent-screen/`](.claude/skills/network-agent-screen/). Without your yes, neither works. What the screen may do is in [SECURITY.md](SECURITY.md#the-control-screen).
+4. **Type `/setup`.** The agent checks what is missing, such as Python, and helps you install it. Then it gives you a line to run in your own terminal. It ends in `setup/setup.py`. That program, in this order:
+   - asks once whether it may install what is missing, and asks for the address of your console;
+   - walks you through **making a local account for the agent on your console**, the first step only you can do. It has to be a local admin account without two-step sign-in, because the ui.com account you may use for the UniFi app doesn't work here. A view-only role is enough if the agent should only read; to let it change things, give it full management. [SETUP.md](SETUP.md#the-account-on-your-console) shows how;
+   - asks for that account's user name and password, and whether it may sign in once as a test. You type passwords there, hidden, and never in the chat;
    - asks the one question about changes.
 5. **Start a new session**: close Claude Code and open the same folder again. Claude Code asks whether it may use the new connector. Say yes.
 6. **Type `/first-scan`.** The agent looks at the whole network and writes a map of it into `network/`. It changes nothing on the network. At the end it switches on the connectors that fit your devices, and gives you a line to run for each password it still needs.
@@ -63,7 +66,7 @@ You can stop after any step, and the next session tells you where you were. A *t
 9. **Type `/reach`.** The agent makes its own way into each device, one at a time, and tells you when it needs your hands, for example to switch something on. Every device ends up as reachable, waiting for you, or without a way in. While changes are off, it puts no key on a device; the devices then wait until you switch changes on.
 10. **Decide about `/optimize`.** The agent offers it once. It lists what could be better, and asks which of those changes to make: all, some or none.
 
-If your computer doesn't know `python`, use `python3` in every line on this page.
+The lines on this page that start with `python` are for a terminal that is open in this folder. On Windows, open the folder in File Explorer, right click an empty spot and choose **Open in Terminal**. On macOS and Linux, type `cd `, drag the folder into the window and press Enter. If your computer doesn't know `python`, use `python3`.
 
 Would you rather press buttons? From step 4 on you can type `/control` instead. Its Setup tab goes through the same steps and has a button for the next one.
 
@@ -141,7 +144,7 @@ Every session begins with a table of the ways into your network.
 
 ## Connectors
 
-Fourteen connectors are in the folder, switched off. Setup switches on the first one, and `/first-scan` adds those that fit your devices. **Your device isn't here?** `/new-connector` helps you find or build one.
+Fourteen connectors are in the folder, switched off. None has made a change on a real device yet. Setup switches on the first one, and `/first-scan` adds those that fit your devices. **Your device isn't here?** `/new-connector` helps you find or build one.
 
 <details>
 <summary><b>The fourteen connectors</b> (each name links to what it reads, changes and risks)</summary>
@@ -150,7 +153,7 @@ Fourteen connectors are in the folder, switched off. Setup switches on the first
 |---|---|
 | [`unifi-network`](connectors/archive/unifi-network/README.md) | UniFi consoles, gateways, switches and access points, and everything connected to them |
 | [`unifi-access`](connectors/archive/unifi-access/README.md) | UniFi Access: doors, readers, intercoms, visitors |
-| [`unifi-protect`](connectors/archive/unifi-protect/README.md) | UniFi Protect: cameras, sensors, lights, chimes, alarms. **Only read from on a real console so far** |
+| [`unifi-protect`](connectors/archive/unifi-protect/README.md) | UniFi Protect: cameras, sensors, lights, chimes, alarms. |
 | [`unifi-talk`](connectors/archive/unifi-talk/README.md) | UniFi Talk: phones, numbers, voicemail, call log |
 | [`hikvision`](connectors/archive/hikvision/README.md) | Hikvision recorders and the cameras on them, written for the DS-7600 series |
 | [`ht813`](connectors/archive/ht813/README.md) | The Grandstream HT813, a box that connects a normal phone and a phone line to internet calling |
