@@ -144,7 +144,7 @@ def terminal_page(lines):
     body = "\n".join(html.escape(line) for line in lines)
     return """<!doctype html><meta charset="utf-8"><style>
 html,body{margin:0;background:#f4f6f8}body{padding:26px;display:inline-block}
-.window{background:#0f141a;border:1px solid #313a45;border-radius:14px;overflow:hidden;color:#e6edf3;width:780px}
+.window{background:#0f141a;border:1px solid #313a45;border-radius:14px;overflow:hidden;color:#e6edf3;width:720px}
 .bar{padding:9px 16px;border-bottom:1px solid #313a45;color:#97a3b0;font:13px 'Segoe UI',system-ui,sans-serif}
 pre{margin:0;padding:16px 20px;font:13.5px/1.55 'Cascadia Mono','Consolas','DejaVu Sans Mono',monospace;white-space:pre-wrap}
 </style><div class="window"><div class="bar">Your own terminal: what setup prints (made-up example, a dry run)</div><pre>%s</pre></div>""" % body
@@ -166,6 +166,8 @@ def dry_run_lines(work):
             break
         if not line.startswith("note     Claude Code"):  # says which version this computer has
             lines.append(line)
+    at = next(i for i, line in enumerate(lines) if line.startswith("== 3."))
+    lines = lines[:2] + ["...what it checked on your computer, and the files it made, then:", ""] + lines[at:]
     lines.append("...then the connection table, and: start a new session, type /first-scan.")
     home = str(Path.home())
     if any(home.lower() in line.lower() or home.replace("\\", "/").lower() in line.lower() for line in lines):
