@@ -974,7 +974,9 @@ test('the switch for automatic updates runs the updater, and the screen says how
   }, { cwd })
   await s.press('tab-setup')
   assert.ok(await s.find('updates-on'))
-  await s.press('updates-switch-off')
+  await act(s, 'updates-switch-off')
+  // the screen reads the folder again after the tool has ended: wait for that, on a slow computer too
+  for (let i = 0; i < 1000 && !(await s.find('updates-off').catch(() => null)); i += 1) await s.settle()
   assert.ok(await s.find('updates-off'))
   assert.ok(await s.find('updates-switch-on'))
 })
