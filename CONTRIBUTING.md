@@ -1,5 +1,7 @@
 # Contributing
 
+[Front page](README.md) · [All documents](docs/README.md)
+
 Thank you for wanting to help. You don't have to write code: telling us that a connector works on your device, or that a sentence confused you, is a real contribution.
 
 ## Before you send anything

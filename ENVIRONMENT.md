@@ -1,5 +1,7 @@
 # Every way to reach the network
 
+[Front page](README.md) · [All documents](docs/README.md)
+
 This file explains each **kind** of path: what it is good for, how to use it and how to
 enable it. Which ones exist here, and whether they answer right now, is in the startup table:
 

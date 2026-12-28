@@ -1,5 +1,7 @@
 # Connectors
 
+[Front page](../README.md) · [All documents](../docs/README.md)
+
 A connector lets the agent talk to one kind of device. They all ship in `archive/`, switched off. Setup copies the ones you need to `active/`. The ones built on your computer, by you or by `/new-connector`, live in `mine/`: they are yours, and an update never touches them.
 
 | Connector | For | Kind |

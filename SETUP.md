@@ -1,5 +1,7 @@
 # Setup
 
+[Front page](README.md) · [All documents](docs/README.md)
+
 Three small programs connect the agent to your network:
 
 | Program | What it does |

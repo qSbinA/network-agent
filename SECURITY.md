@@ -1,5 +1,7 @@
 # Security
 
+[Front page](README.md) · [All documents](docs/README.md)
+
 Network Agent can hold the passwords of your network and change its settings. This page says where those passwords are, what Claude sees, what can go wrong, and how to report a problem.
 
 ## Where passwords and keys live

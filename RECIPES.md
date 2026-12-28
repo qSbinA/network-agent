@@ -1,5 +1,7 @@
 # Things to ask your network agent
 
+[Front page](README.md) · [All documents](docs/README.md)
+
 Open this folder in Claude Code and type any of these, in your own words. With changes switched
 on, the agent makes the change, checks it and tells you how to undo it. With changes off, it tells
 you what it would do.
