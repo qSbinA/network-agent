@@ -1,0 +1,88 @@
+{
+ "version": "1.1.2",
+ "tag": "v1.1.2-public",
+ "repository": "https://github.com/qSbinA/network-agent",
+ "zip": "https://github.com/qSbinA/network-agent/archive/refs/tags/v1.1.2-public.zip",
+ "upgrade": "https://github.com/qSbinA/network-agent/releases/download/v1.1.2-public/upgrade.py",
+ "python": "3.12",
+ "claude_code_for_screen": "2.1.299",
+ "pitch": "It finds every device on your network, builds its own way into each one, and looks after them with you.",
+ "commands": [
+  ["/control", "Opens the control screen"],
+  ["/setup", "The first run"],
+  ["/first-scan", "Finds and maps everything on the network, and switches on the connectors that fit"],
+  ["/maps", "Builds the maps of where each option of your devices is"],
+  ["/reach", "Gives the agent its own way into each device"],
+  ["/optimize", "Finds what could be better and asks once which changes to make"],
+  ["/new-connector", "Finds or builds a connector for a device that has none"],
+  ["/start", "Shows the startup table again"],
+  ["/health", "Checks what is down or struggling right now"],
+  ["/diagnose", "Finds the cause of a problem you describe"],
+  ["/audit", "Scores the security of your network from 0 to 100, with fixes"],
+  ["/create", "Builds or changes something, such as a guest Wi-Fi"],
+  ["/snapshot", "Saves your UniFi network settings, to go back to later"],
+  ["/rollback", "Puts them back from a snapshot"],
+  ["/doctor", "Checks the agent itself. Starts every connector once, which signs in to your UniFi console"]
+ ],
+ "helpers": [
+  ["solve", "skill", "A playbook for hard problems with many steps"],
+  ["investigate", "workflow", "Several helpers look at one problem from different sides, and others try to prove them wrong"],
+  ["network-diagnostician", "helper agent", "Digs deep into one problem and changes nothing"],
+  ["network-builder", "helper agent", "Prepares a change and shows what it would do"],
+  ["verifier", "helper agent", "Attacks a conclusion before a risky change is built on it"]
+ ],
+ "tools": [
+  ["python setup/setup.py", "The first run. --changes on or off switches changes. --check shows what is set, by name only. --yes, --answers FILE and --dry-run are for the agent and for tests"],
+  ["python setup/connectors.py", "list, activate, configure, test, archive or renew connectors. --set KEY=VALUE gives a plain setting, never a password. --check, --yes, --answers, --dry-run as above"],
+  ["python setup/reach.py", "list, add, test, run, skip or remove the agent's own links to devices. --address, --user, --port, --type, --kind, --note, --why, --timeout, --record-only, --check, --yes, --answers, --dry-run"],
+  ["python scripts/startup_check.py", "The startup table. --deep also starts each connector once, --login also tests sign-ins where wrong ones can't lock anything, --json is for a program"],
+  ["python scripts/update.py", "Looks for a new release and installs it now. --off, --on, --status (--json), --undo, --renew. --session-start and --session-end are used by the hooks"],
+  ["python connectors/validate.py", "Checks that every connector is complete (for people who build one)"],
+  ["python connectors/smoketest.py", "Starts a connector with made-up settings, without a device (for people who build one). --python, --set KEY=VALUE, --active, --timeout"],
+  ["python connectors/common/launch.py", "Starts one connector. --check, --selftest, --clear-lockout, --from, --root"]
+ ],
+ "connectors": [
+  {"name": "unifi-network", "serves": "UniFi consoles, gateways, switches and access points, and everything connected to them", "needs": "Console address and a local account", "changes": "Almost everything it reads, and restart, adopt or upgrade", "risk": "A wrong network, firewall or DNS value can take the network down or lock the agent out", "tried": "Signed in and read on one real network. No change tried", "kind": "recipe"},
+  {"name": "unifi-access", "serves": "UniFi Access: doors, readers, intercoms, visitors", "needs": "Console address and a local account that may use Access; an API key opens more", "changes": "Locks and unlocks doors, visitors, credentials, policies", "risk": "Unlocking a door opens the building", "tried": "Signed in and read on one real network. No change tried", "kind": "recipe"},
+  {"name": "unifi-protect", "serves": "UniFi Protect: cameras, sensors, lights, chimes, alarms", "needs": "Console address and a local account that may use Protect; an API key opens more", "changes": "Camera and sensor settings, recording, PTZ, alarms", "risk": "Switching off recording or disarming leaves a gap that can't be filled later", "tried": "Only read from on a real console so far", "kind": "recipe"},
+  {"name": "unifi-talk", "serves": "UniFi Talk: phones, numbers, voicemail, call log", "needs": "Console address and a local account that may use Talk", "changes": "Phones, users, numbers, queues, settings, text messages", "risk": "A wrong SIP gateway stops every call, emergency calls too", "tried": "Uses the web page's own interface, no official one", "kind": "ours"},
+  {"name": "hikvision", "serves": "Hikvision recorders and the cameras on them, written for the DS-7600 series", "needs": "Recorder address, user name, password", "changes": "PTZ, camera channels, plug-and-play, restart. No recordings or passwords", "risk": "Plug-and-play with a wrong stored camera password locks camera accounts", "tried": "Written against the DS-7600 series", "kind": "ours"},
+  {"name": "ht813", "serves": "The Grandstream HT813, a box that connects a normal phone and a phone line to internet calling", "needs": "Adapter address and its web sign-in", "changes": "Any setting except web passwords, and restart", "risk": "A restart drops a call and takes the line down for about a minute", "tried": "Written against firmware 1.0.13. No official interface", "kind": "ours"},
+  {"name": "huawei-ont", "serves": "Huawei fibre modems, written for the HG8240N", "needs": "Modem address and its web sign-in", "changes": "Restart. Settings usually have to be changed on the modem's own page", "risk": "Three wrong sign-ins lock the account. A restart cuts the internet", "tried": "Only tried with made-up settings. No official interface", "kind": "ours"},
+  {"name": "home-server", "serves": "A Linux server at home: mini PC, Raspberry Pi, NVIDIA Jetson, NAS", "needs": "Address, user name and password (for keys only, use /reach)", "changes": "Containers, files, any command, restart, test calls", "risk": "Stopping DNS or the phone system affects the whole house", "tried": "Signs in with a password only", "kind": "ours"},
+  {"name": "unifi-console", "serves": "The UniFi console's own settings: name, backups, updates, notifications", "needs": "Console address and a local account", "changes": "The console's own settings. Never admins, SSH, restart, reset or firmware", "risk": "No official interface, so a UniFi OS update can move things", "tried": "Only met a stand-in", "kind": "ours"},
+  {"name": "unifi-cloud", "serves": "Your consoles as the UniFi cloud sees them, also when you're away. Reads only", "needs": "A read-only API key from unifi.ui.com", "changes": "None", "risk": "None: it only reads", "tried": "Only met a stand-in", "kind": "ours"},
+  {"name": "unifi-options", "serves": "The maps of where each option is, for the three UniFi recipes. It goes on with them", "needs": "Nothing of its own", "changes": "None on the console", "risk": "A new UniFi version can move things until the map is refreshed", "tried": "Only met a stand-in", "kind": "ours"},
+  {"name": "home-assistant", "serves": "A Home Assistant smart home", "needs": "Address and a long-lived access token", "changes": "Services (lights, locks, heating) and other commands", "risk": "A service switches real things", "tried": "Only met a stand-in", "kind": "ours"},
+  {"name": "mac", "serves": "A Mac you reach over SSH, such as a Mac mini server", "needs": "Address, short user name, password, with Remote Login on", "changes": "Runs commands, with sudo if asked", "risk": "A command can do anything", "tried": "Never run against macOS", "kind": "ours"},
+  {"name": "vpn", "serves": "Whether this computer is on a VPN. Reads only", "needs": "Nothing", "changes": "None", "risk": "None: it only reads", "tried": "Only met a stand-in from this folder", "kind": "ours"}
+ ],
+ "ways_in": [
+  ["Connector", "A small program made for one kind of device. It gives Claude a set of tools (the standard behind it is called MCP).", "The first choice for everything it covers: clear answers, and a preview before each change"],
+  ["SSH", "A command line on the device itself. The agent signs in with a key of its own, which works like a password nobody has to type.", "Logs, services and servers, and what no connector shows"],
+  ["Browser", "Claude works in your own Chrome, with the sign-ins you already have there.", "Settings that only a web page offers, such as a modem's"],
+  ["A device's own API", "The door a device keeps open for other programs.", "Smart-home hubs and other devices without a connector"],
+  ["UniFi cloud", "Ubiquiti's overview of your consoles, read with a key you create.", "A look from outside, when you're away. Optional"],
+  ["Remote VPN", "A protected tunnel into your network.", "Using the other ways in from somewhere else. Optional"]
+ ],
+ "screen_tabs": [
+  ["Home", "A green, yellow or red light for every way into your network, Run check, buttons for the common jobs, and four ways to work: a quick look, an analysis, an audit or a change"],
+  ["Setup", "The first run step by step, what is still missing, and the switch that says whether the agent may change things"],
+  ["Devices", "Each device the agent signs in to over SSH or in another way: add, test, leave out or remove one"],
+  ["Connectors", "Switch a connector on or off, test its sign-in, or get the line that sets its password"],
+  ["All tools", "Every command, helper skill and workflow in this folder"],
+  ["Log", "The last changes, with a button to undo one, and the last commands that ran on devices"]
+ ],
+ "steps": [
+  ["Install Claude Code", "The desktop app or the claude program in a terminal. Sign in with your Claude account. You need a plan that includes Claude Code; the free plan doesn't."],
+  ["Download the ZIP and unpack it", "Put it in a place where it can stay. Setup builds things inside the folder that stop working when you move it."],
+  ["Open the folder in Claude Code", "Choose the folder that has README.md directly in it, and say yes when Claude Code asks whether you trust it."],
+  ["Type /setup", "The agent checks what is missing and then gives you a line to run in your own terminal: python setup/setup.py. There you make the agent's account on your console, type its password, hidden, and answer the one question about changes."],
+  ["Start a new session", "Close Claude Code, open the same folder again, and say yes to the new connector."],
+  ["Type /first-scan", "The agent looks at the whole network and writes a map. It changes nothing on the network. It switches on the connectors that fit, and gives you a line to run for each password it still needs."],
+  ["Start a new session again", "Approve the new connectors."],
+  ["Type /maps", "The agent notes where every option of your devices is, so later it looks it up and doesn't guess."],
+  ["Type /reach", "The agent makes its own way into each device, one at a time, and tells you when it needs your hands."],
+  ["Decide about /optimize", "The agent offers it once. It lists what could be better, and asks which to make: all, some or none."]
+ ]
+}
