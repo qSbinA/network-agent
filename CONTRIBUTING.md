@@ -12,7 +12,7 @@ A security problem goes to the [private report](SECURITY.md#reporting-a-problem)
 
 ## Ways to help
 
-- **Try it on macOS or Linux**, or on a device nobody has tried, and [open an issue](https://github.com/qSbinA/network-agent/issues/new/choose) that says what worked and what didn't. UniFi Protect needs this most.
+- **Try it on macOS or Linux**, or on a device nobody has tried, and [open an issue](https://github.com/qSbinA/network-agent/issues/new/choose) that says what worked and what didn't. `huawei-ont` and the six connectors named under [Known limitations](README.md#known-limitations) need this most.
 - **Report a bug** or **suggest an idea** with the same link.
 - **Fix something** with a pull request. For anything big, open an issue first, so nobody does the work twice.
 

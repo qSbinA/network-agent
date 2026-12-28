@@ -40,7 +40,8 @@ During setup you answer one question: may the agent make changes? If you say yes
 
 - **Only want an answer?** With changes on, the agent makes the changes that your request needs. Say "only look, change nothing" when you don't want any. It is told to follow that; it isn't a lock.
 - **The record:** every change it makes through a connector or over SSH is logged in `local/logs/` (`mutations.jsonl`, and `reach.jsonl` for SSH), and the agent writes what was there before, what is there now and how to undo it in `network/changelog/`.
-- **The off switch:** run `python setup/setup.py --changes off` in a terminal in this folder. From then on the agent puts its key on no device and takes none off. From the next session on, the connectors refuse to change anything, and the agent is told to only look and explain. SSH commands and the browser are held back by that instruction, not by a lock ([SECURITY.md](SECURITY.md#what-the-agent-can-change)).
+- **The off switch:** run `python setup/setup.py --changes off` in a terminal in this folder. From then on the agent puts its key on no device and takes none off. From the next session on, the connectors refuse to change anything, and the agent is told to only look and explain. A session that is open already can still change things, so close it. SSH commands, the browser and a device's own API are held back by that instruction, not by a lock ([SECURITY.md](SECURITY.md#what-the-agent-can-change)).
+- **If a change takes your internet down,** the agent is gone too, because Claude runs online. What it changed, and how to undo it, is in `network/changelog/`, plain text files on this computer that you can open without it. Undo it on the device's own page.
 - **Until you answer the question, changes are off.**
 - **What leaves your computer:** what the agent reads (device names, addresses, settings) becomes part of the conversation with Claude, which is sent to Anthropic's servers. Passwords are typed in your own terminal, never in the chat, and kept in this folder in plain files that are **not encrypted** ([SECURITY.md](SECURITY.md#what-claude-sees)).
 - **It updates itself.** New releases of this project, with the packages your connectors need, are downloaded and installed by themselves at the start of a session. To stop that: `python scripts/update.py --off`, or the switch on the control screen ([how it works](#updates)).
@@ -49,7 +50,7 @@ Claude Code has permission prompts of its own, and they are separate from this. 
 
 ## Get started
 
-You can stop after any step, and the next session tells you where you were. A *session* is one conversation in Claude Code. A *terminal* is a separate window where you type commands: PowerShell on Windows, Terminal on macOS and Linux. When you have to run something there, the agent gives you the whole line to paste, with the folder's place in it, so it works wherever the terminal opens. [Getting started](docs/Getting-started.pdf) goes through each step in more detail.
+You can stop after any step, and the next session tells you where you were. A *session* is one conversation in Claude Code. A *terminal* is a separate window where you type commands: PowerShell on Windows, Terminal on macOS and Linux. When you have to run something there, the agent gives you the whole line to paste, with the folder's place in it, so it works wherever the terminal opens. A line that starts with `python setup/` needs a terminal that is open in this folder ([how](#open-a-terminal-in-this-folder)). [Getting started](docs/Getting-started.pdf) goes through each step in more detail.
 
 1. **Install Claude Code**, if you don't have it: [how to install it](https://code.claude.com/docs/en/setup). The desktop app works too. Sign in with your Claude account.
 2. **[Download the ZIP](https://github.com/qSbinA/network-agent/archive/refs/tags/v1.1.2-public.zip) and unpack it** in a place where it can stay. Setup builds things inside the folder that stop working when you move it.
@@ -66,7 +67,9 @@ You can stop after any step, and the next session tells you where you were. A *s
 9. **Type `/reach`.** The agent makes its own way into each device, one at a time, and tells you when it needs your hands, for example to switch something on. Every device ends up as reachable, waiting for you, or without a way in. While changes are off, it puts no key on a device; the devices then wait until you switch changes on.
 10. **Decide about `/optimize`.** The agent offers it once. It lists what could be better, and asks which of those changes to make: all, some or none.
 
-The lines on this page that start with `python` are for a terminal that is open in this folder. On Windows, open the folder in File Explorer, right click an empty spot and choose **Open in Terminal**. On macOS and Linux, type `cd `, drag the folder into the window and press Enter. If your computer doesn't know `python`, use `python3`.
+#### Open a terminal in this folder
+
+The lines on this page and in the startup table that start with `python` are for a terminal that is open in this folder. On Windows, open the folder in File Explorer, right click an empty spot and choose **Open in Terminal**. On macOS and Linux, type `cd `, drag the folder into the window and press Enter. If your computer doesn't know `python`, use `python3`.
 
 Would you rather press buttons? From step 4 on you can type `/control` instead. Its Setup tab goes through the same steps and has a button for the next one.
 
@@ -259,7 +262,7 @@ A UniFi console (or a UniFi Network server that you run yourself), a Claude plan
 - **The option maps and six connectors have only met stand-ins.** `unifi-console`, `unifi-cloud`, `unifi-options`, `home-assistant`, `mac` and `vpn` have not been used on a real device from this folder, and no map has been built from one. So the reading of console and device web pages, the menu paths, the field names and the steps after which an option appears are unconfirmed; `mac` has never run against macOS, and `vpn` reads macOS and Linux unconfirmed. When a map doesn't know an option it says so and says where to look next.
 - **The control screen is new.** Automatic tests press every button, with made-up answers in place of real devices. Nobody has worked with it on a real network yet.
 - **The connectors have hardly been used on real devices yet.** On one real network, seven of the eight that existed then signed in and read, with changes off. `huawei-ont` was only tried with made-up settings, and no connector has made a change on a real device. What the UniFi ones can't show is in [RECIPES.md](RECIPES.md#what-the-unifi-connectors-cant-show). If something is off with your device, please [tell us](https://github.com/qSbinA/network-agent/issues).
-- **Three connectors have no official way in to use**: `unifi-talk`, `ht813` and `huawei-ont` work through what the device's own web page uses. A firmware update, or another model, can break them.
+- **Four connectors have no official way in to use**: `unifi-talk`, `unifi-console`, `ht813` and `huawei-ont` work through what the device's own web page uses. A firmware update, or another model, can break them.
 - **Your modem's settings** can be read, but changing them usually has to happen on the modem's own web page.
 - **SSH needs a device that offers it.** A UniFi console has it switched off until you turn it on, and a firmware update can wipe the agent's key. Most phones and TVs offer no way in at all.
 - **`home-server` signs in with a password.** For a server that accepts only keys, use `/reach`.

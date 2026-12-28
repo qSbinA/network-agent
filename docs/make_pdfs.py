@@ -110,8 +110,8 @@ def getting_started():
         "<p>The words differ a little between versions. To undo it, delete that account.</p>"
         "<h3>The one question</h3>" + table(["Your answer", "What happens"], [
             ["<b>Yes</b>", "When you ask for something in a session, the agent does it, on every device it can reach."],
-            ["<b>No</b>", "It reads, explains and plans. Connectors refuse changes; for SSH and the browser this is an instruction to the agent, not a lock."]], ["18%", "82%"]) + WARNING +
-        note("Not tried yet:", "no connector has made a change on a real device. On one real network, seven of them signed in "
+            ["<b>No</b>", "It reads, explains and plans. Connectors refuse changes; for every other way in, such as SSH and the browser, this is an instruction to the agent, not a lock."]], ["18%", "82%"]) + WARNING +
+        note("Not tried yet:", "no connector has made a change on a real device. On one real network, seven of the fourteen signed in "
              "and read. With yes, say &ldquo;only look, change nothing&rdquo; when you just want an answer.") +
         "<p>Change your answer later with %s or %s. It counts from the next session (for putting the agent's key on a "
         "device, at once). Until you answer, changes are off.</p>" % (
@@ -131,7 +131,7 @@ def getting_started():
             ["Python " + F["python"] + " or newer", "Step 4 helps you install it. Setup then fetches what the connectors need, Python 3.13 included, into the folder"]], ["34%", "66%"], keep=True)
         + note("Good to know:", "What the agent reads on your network (device names, addresses, settings) becomes part of "
                "the conversation with Claude, which is sent to Anthropic's servers. Passwords are typed in your own "
-               "terminal and stored in the folder, not encrypted. Network Agent also updates itself; the Full guide says how to stop that."),
+               "terminal and stored in the folder, not encrypted. Network Agent also updates itself; <code>python scripts/update.py --off</code> stops that."),
         "<h2>The steps</h2>"]
     for i in range(4):
         parts.append(step(i + 1, s[i][0], details[i]))
@@ -140,7 +140,7 @@ def getting_started():
     parts.append("<h2>After setup</h2>")
     rest = [
         "<p>A session is one conversation in Claude Code. %s A connector is the small program that lets the agent talk to one kind of device.</p>" % e(s[4][1]),
-        "<p>Type %s. %s</p><p>For each password it needs, you get a line like this, to run in your own terminal:</p>%s"
+        "<p>Type %s. %s</p><p>For each password it needs, you get a line like this. It needs a terminal that is open in the folder: on Windows right click an empty spot in the folder and choose <b>Open in Terminal</b>.</p>%s"
         % (code("/first-scan"), e(s[5][1]), block("python setup/connectors.py configure <name>")),
         "<p>%s</p>" % e(s[6][1]),
         "<p>Type %s. %s It builds this from your own devices and keeps it in %s. A device that no connector fits is "
@@ -156,13 +156,14 @@ def getting_started():
         "<h2>Prefer buttons?</h2><p>From step 4 on you can type %s instead. Its Setup tab goes through the "
         "same steps and has a button for the next one. The screen needs Claude Code %s or newer in a terminal; the "
         "desktop app and VS Code extension show it too.</p>" % (code("/control"), F["claude_code_for_screen"])
-        + pic("screen-setup-light.png", "The Setup tab on a new folder (drawn from the screen's own code; your app looks a little different)", "88%"))
+        + pic("screen-setup-light.png", "The Setup tab on a new folder (drawn from the screen's own code; your app looks a little different)", "76%"))
     parts.append(
         "<h2>If something goes wrong</h2><p>Type the lines below in a terminal that is open in the folder: on Windows right click an "
         "empty spot in it and choose <b>Open in Terminal</b>; on macOS and Linux type <code>cd </code>, drag the folder in and press Enter.</p>" + table(["What you see", "What to do"], [
             ["&ldquo;No UniFi console showed itself&rdquo;", "Check the address in a browser. Is this computer on the same network?"],
-            ["The console refuses the sign-in", "It must be a local account without two-step sign-in. Type it again: " + code("python setup/connectors.py configure unifi-network")],
+            ["The console refuses the sign-in", "It must be a local account without two-step sign-in. Check the password before you type it again, because many wrong ones lock the account for a while: " + code("python setup/connectors.py configure unifi-network")],
             ["A tool isn't there in the session", "Start a new session, and approve the connector when Claude Code asks"],
+            ["The internet is down after a change", "The agent is gone too. What it changed, and how to undo it, is in <code>network/changelog/</code>, text files on this computer. Undo it on the device's own page"],
             ["%s isn't there" % code("/control"), "Open the folder that has README.md directly in it, say yes to trusting it, start a new session"]],
             ["38%", "62%"])
         + "<p>More in the <a href='%s/blob/main/docs/Full-guide.pdf'>Full guide</a> and %s. To remove the agent again, see "
@@ -198,7 +199,7 @@ def full_guide():
     parts += [h2(0),
         "<p>Type %s in the folder and a screen with lights and buttons opens. It is another way to use the same agent: "
         "the chat and all commands work as before. A press counts like typing the request. While changes are off, "
-        "<b>Edit</b> sends nothing and shows you the switch; after other buttons the agent only looks and plans.</p>" % code("/control"),
+        "<b>Edit</b> sends nothing and shows you the switch; after other buttons the agent changes nothing on your network.</p>" % code("/control"),
         pic("screen-home-light.png", "Home, with made-up devices (drawn from the screen's own code)", "68%"),
         table(["Tab", "What it does"], [["<b>%s</b>" % e(a), e(b)] for a, b in F["screen_tabs"]], ["18%", "82%"]),
         "<p><b>Lights:</b> green was proved just now, yellow answers but isn't proved, red is off or failing.</p>"
@@ -243,7 +244,7 @@ def full_guide():
         "servers. A rule stops Claude's file reader from opening the password files; it is a rule, not a wall. Details: "
         "%s.</p>" % web("SECURITY.md", "SECURITY.md"),
         h2(6),
-        "<p>From 1.1.2 on, Network Agent updates itself.</p><ul>"
+        "<p>From 1.1.2 on, Network Agent updates itself. A folder made with git clone, or a computer that can't check signatures, is only told about a release.</p><ul>"
         "<li><b>From where:</b> the published releases of this repository, over HTTPS to GitHub, nowhere else. Each release has a SHA-256 checksum and a signature; one that doesn't match is refused.</li>"
         "<li><b>When:</b> it looks at most once a day, and installs at the next new session, not while another session is open in the folder.</li>"
         "<li><b>What it touches:</b> the project's files and the copies of the connectors you switched on. Settings, passwords, map, logs and %s stay. A project file you changed is saved in %s first. It never switches changes on.</li>"
@@ -259,17 +260,17 @@ def full_guide():
         + note("Coming from v1 or v1.1:", "those have no updater. See <a href='%s/blob/main/docs/Whats-new-1.1.2.pdf'>What's new</a>." % REPO),
         h2(7),
         "<p>Every change the agent makes through a connector or over SSH is logged in %s (%s, and %s for SSH), and the "
-        "agent writes what was there before, what is there now and how to undo it in %s. A change made in the browser is "
-        "only in the changelog, and only if the agent wrote it down.</p>" % (
+        "agent writes what was there before, what is there now and how to undo it in %s. A change made in the browser or "
+        "through a device's own API is only in the changelog, if the agent wrote it down.</p>" % (
             code("local/logs/"), code("mutations.jsonl"), code("reach.jsonl"), code("network/changelog/"))
         + table(["To undo", "How"], [
             ["a change you know about", "Say &ldquo;undo that&rdquo;, or use the undo button on the control screen's Log tab. Check the result yourself."],
             ["UniFi network settings", "Before a big change type %s; later %s puts them back. Masked passwords stay as they are." % (code("/snapshot"), code("/rollback"))],
             ["an update of this folder", code("python scripts/update.py --undo")],
-            ["letting it change things", code("python setup/setup.py --changes off")],
+            ["letting it change things", code("python setup/setup.py --changes off") + ". Connectors refuse changes from the next session on, so close the open one; for SSH, the browser and a device's own API it is an instruction, not a lock"],
             ["a connector", code("python setup/connectors.py archive <name>") + " (also deletes its saved password)"],
             ["the key on a device", code("python setup/reach.py remove <device>")]], ["32%", "68%"])
-        + "<p>A snapshot only covers UniFi network settings. Some things can't be put back, such as deleted recordings.</p>",
+        + "<p>Undoing a change on your network, or taking a key off a device, needs changes switched on. A snapshot only covers UniFi network settings. Some things can't be put back, such as deleted recordings.</p>",
         h2(8, False), "<p>Do this while the agent still has its links, so nothing of it stays behind on your devices.</p><ol>"
         "<li>Run %s, then %s for each device. That takes the key off, and needs changes switched on: %s. For UniFi access points and switches it tells you how to remove the key yourself.</li>"
         "<li>Delete the agent's local account on your console, and any API key you made for it.</li>"
@@ -291,14 +292,14 @@ def full_guide():
             ["&ldquo;is still in use&rdquo;", "Close Claude Code and run the line again"],
             [code("/control") + " isn't there", "Open the folder itself (the one with README.md), trust it, start a new session. In a terminal " + code("claude --version") + " must be " + F["claude_code_for_screen"] + " or newer"],
             ["A tool isn't there", "Start a new session and approve the connector"],
-            ["The agent says nothing works", "If your internet is down, so is the agent: Claude runs online"]], ["36%", "64%"]),
+            ["The agent says nothing works", "If your internet is down, so is the agent: Claude runs online. After a change, look in <code>network/changelog/</code> and undo it on the device's own page"]], ["36%", "64%"]),
         h2(10, False), "<ul>"
         "<li>Tested on one Windows 11 PC. The setup tools and automatic checks were also tried on Linux without a real device. Nobody has used it on a Mac.</li>"
         "<li>Updating by itself has only run against a stand-in for GitHub.</li>"
         "<li>The option maps and six connectors (unifi-console, unifi-cloud, unifi-options, home-assistant, mac, vpn) have only met stand-ins.</li>"
         "<li>The control screen is new; automatic tests press every button, with made-up answers.</li>"
         "<li>On one real network, seven of the eight older connectors signed in and read, with changes off. huawei-ont was only tried with made-up settings. No connector has made a change on a real device.</li>"
-        "<li>unifi-talk, ht813 and huawei-ont have no official way in and use the device's web page; a firmware update or another model can break them.</li>"
+        "<li>unifi-talk, unifi-console, ht813 and huawei-ont have no official way in and work the way the device's web page does; an update or another model can break them.</li>"
         "<li>Your modem's settings can be read, but changing them usually has to happen on its web page.</li>"
         "<li>SSH needs a device that offers it; most phones and TVs don't.</li>"
         "<li>The agent can be wrong, as any AI can.</li></ul>"]
@@ -328,7 +329,7 @@ def whats_new():
         "<li><b>Truer lights</b> in the startup table, a confirmation that works only once, and saving an HT813 page no "
         "longer empties the WAN blacklist.</li></ul>",
         table(["New connector", "What it does"], [[code(n), e(by_name[n]["serves"])] for n in new], ["28%", "72%"]),
-        note("Not tried yet:", "the option maps and these six connectors have only met stand-ins, not real devices. "
+        note("Not tried yet:", "no connector has made a change on a real device. The option maps and these six connectors have only met stand-ins, not real devices. "
              "Updating by itself has only run against a stand-in for GitHub. See the <a href='%s/blob/main/docs/Full-guide.pdf'>"
              "Full guide</a>." % REPO)])
 
