@@ -292,10 +292,10 @@ def full_guide():
             ["&ldquo;is still in use&rdquo;", "Close Claude Code and run the line again"],
             [code("/control") + " isn't there", "Open the folder itself (the one with README.md), trust it, start a new session. In a terminal " + code("claude --version") + " must be " + F["claude_code_for_screen"] + " or newer"],
             ["A tool isn't there", "Start a new session and approve the connector"],
-            ["The agent says nothing works", "If your internet is down, so is the agent: Claude runs online. After a change, look in <code>network/changelog/</code> and undo it on the device's own page"]], ["36%", "64%"]),
+            ["The agent says nothing works", "If your internet is down, so is the agent. Look in <code>network/changelog/</code> and undo the last change on the device's own page"]], ["36%", "64%"]),
         h2(10, False), "<ul>"
         "<li>Tested on one Windows 11 PC. The setup tools and automatic checks were also tried on Linux without a real device. Nobody has used it on a Mac.</li>"
-        "<li>Updating by itself has only run against a stand-in for GitHub.</li>"
+        "<li>Updating passed from the real GitHub on one Windows PC, in test folders with made-up settings. Not tried yet: a Mac, and the background update inside a live Claude Code session.</li>"
         "<li>The option maps and six connectors (unifi-console, unifi-cloud, unifi-options, home-assistant, mac, vpn) have only met stand-ins.</li>"
         "<li>The control screen is new; automatic tests press every button, with made-up answers.</li>"
         "<li>On one real network, seven of the eight older connectors signed in and read, with changes off. huawei-ont was only tried with made-up settings. No connector has made a change on a real device.</li>"
@@ -330,7 +330,7 @@ def whats_new():
         "longer empties the WAN blacklist.</li></ul>",
         table(["New connector", "What it does"], [[code(n), e(by_name[n]["serves"])] for n in new], ["28%", "72%"]),
         note("Not tried yet:", "no connector has made a change on a real device. The option maps and these six connectors have only met stand-ins, not real devices. "
-             "Updating by itself has only run against a stand-in for GitHub. See the <a href='%s/blob/main/docs/Full-guide.pdf'>"
+             "Updating was tried from the real GitHub on one Windows PC, with made-up settings: the one step from v1.1, and a copy that updated itself. Not tried yet: a Mac, and the background update inside a live Claude Code session. See the <a href='%s/blob/main/docs/Full-guide.pdf'>"
              "Full guide</a>." % REPO)])
 
 
